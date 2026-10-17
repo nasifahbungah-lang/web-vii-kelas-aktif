@@ -136,5 +136,5 @@ app.post("/api/music", upload.single("file"), wrap(async (req, res) => { if (!re
 app.delete("/api/music/:id", wrap(async (req, res) => { const db = await getDB(); const item = db.music.find(m => m.id === Number(req.params.id)); await removeUpload(item?.url); db.music = db.music.filter(m => m.id !== Number(req.params.id)); await saveDB(db); res.json({ ok: true }); }));
 app.use((err, _req, res, _next) => { console.error(err.message); const status = err instanceof multer.MulterError ? 400 : (err.status || 500); res.status(status).json({ error: err.message || "Terjadi kesalahan." }); });
 
-if (!process.env.VERCEL) app.listen(PORT, HOST, () => console.log(`Website kelas aktif di http://${HOST}:${PORT}${useSupabase ? " (Supabase aktif)" : " (mode lokal)"}`));
+if (!process.env.VERCEL && !process.env.NETLIFY) app.listen(PORT, HOST, () => console.log(`Website kelas aktif di http://${HOST}:${PORT}${useSupabase ? " (Supabase aktif)" : " (mode lokal)"}`));
 module.exports = app;
