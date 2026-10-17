@@ -146,15 +146,33 @@ async function saveUpload(file) {
 
   return `/uploads/${name}`;
 }
+
 async function removeUpload(url) {
   if (!url) return;
-  if (useSupabase && url.includes("/storage/v1/object/public/" + SUPABASE_BUCKET + "/")) {
-    const name = decodeURIComponent(url.split("/storage/v1/object/public/" + SUPABASE_BUCKET + "/")[1].split("?")[0]);
-    const { error } = await supabase.storage.from(SUPABASE_BUCKET).remove([name]);
-    if (error) console.error("Gagal menghapus file Storage:", error.message);
+
+  if (
+    useSupabase &&
+    url.includes("/storage/v1/object/public/" + SUPABASE_BUCKET + "/")
+  ) {
+    const name = decodeURIComponent(
+      url.split(
+        "/storage/v1/object/public/" + SUPABASE_BUCKET + "/"
+      )[1].split("?")[0]
+    );
+
+    const { error } = await supabase.storage
+      .from(SUPABASE_BUCKET)
+      .remove([name]);
+
+    if (error) {
+      console.error("Gagal menghapus file Storage:", error.message);
+    }
   } else if (!useSupabase && url.startsWith("/uploads/")) {
     const file = path.join(UPLOAD_DIR, path.basename(url));
-    if (fs.existsSync(file)) fs.unlinkSync(file);
+
+    if (fs.existsSync(file)) {
+      fs.unlinkSync(file);
+    }
   }
 }
 
