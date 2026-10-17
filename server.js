@@ -112,15 +112,12 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 
 const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const safeText = (v, max, fallback = "") => String(v ?? fallback).trim().slice(0, max);
 
-
 async function saveUpload(file) {
   const ext = path.extname(file.originalname)
     .toLowerCase()
     .replace(/[^.a-z0-9]/g, "")
     .slice(0, 12);
-
   const name = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
-
   if (useSupabase) {
     const { error } = await supabase.storage
       .from(SUPABASE_BUCKET)
@@ -128,25 +125,16 @@ async function saveUpload(file) {
         contentType: file.mimetype,
         upsert: false
       });
-
     if (error) throw error;
-
     return supabase.storage
       .from(SUPABASE_BUCKET)
       .getPublicUrl(name).data.publicUrl;
-  }
-
   if (process.env.NETLIFY) {
     throw new Error(
-      "Penyimpanan Supabase belum aktif. Periksa variabel lingkungan Netlify."
-    );
-  }
-
+      "Penyimpanan Supabase belum aktif. Periksa variabel lingkungan Netlify." );
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
   fs.writeFileSync(path.join(UPLOAD_DIR, name), file.buffer);
-
   return `/uploads/${name}`;
-}
   fs.writeFileSync(path.join(UPLOAD_DIR, name), file.buffer);
   return `/uploads/${name}`;
 }
