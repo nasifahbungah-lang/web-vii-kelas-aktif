@@ -1,102 +1,114 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VII KELAS AKTIF</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: Arial, sans-serif;
-      background: #f1f5f9; color: #1e293b;
-    }
-    header {
-      background: #0f766e; color: white;
-      padding: 24px 16px; text-align: center;
-    }
-    nav {
-      display: flex; flex-wrap: wrap; gap: 8px;
-      justify-content: center; padding: 12px;
-      background: white;
-    }
-    button {
-      border: 0; border-radius: 8px; padding: 12px 16px;
-      background: #0f766e; color: white; cursor: pointer;
-    }
-    main { max-width: 800px; margin: 20px auto; padding: 16px; }
-    section {
-      background: white; padding: 20px;
-      border-radius: 12px; margin-bottom: 16px;
-    }
-    input, select {
-      width: 100%; padding: 12px; margin: 8px 0 14px;
-      border: 1px solid #cbd5e1; border-radius: 8px;
-    }
-    .hidden { display: none; }
-    #status { margin-top: 12px; }
-  </style>
+  <meta name="theme-color" content="#080711">
+  <meta name="description" content="Portal kelas: struktur, absensi, jadwal, foto kenangan, dan musik.">
+  <title>VII KELAS AKTIF // Portal Kelas</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
 </head>
 <body>
-  <header>
-    <h1>VII KELAS AKTIF</h1>
-    <p>Website informasi dan kegiatan kelas</p>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#beranda"><span class="brand-mark">VII</span><span>VII <span class="accent">KELAS AKTIF</span><small>CLASSROOM PORTAL</small></span></a>
+    <button id="menu-toggle" class="menu-toggle" aria-label="Buka menu" aria-expanded="false">☰</button>
+    <nav class="nav" id="main-nav">
+      <a href="#beranda" data-section="beranda" class="active">Beranda</a>
+      <a href="#struktur" data-section="struktur">Struktur</a>
+      <a href="#siswa" data-section="siswa">Siswa</a>
+      <a href="#piket" data-section="piket">Piket</a>
+      <a href="#pelajaran" data-section="pelajaran">Pelajaran</a>
+      <a href="#ekstra" data-section="ekstra">Ekstra</a>
+      <a href="#absensi" data-section="absensi">Absensi</a>
+      <a href="#kenangan" data-section="kenangan">Kenangan</a>
+      <a href="#musik" data-section="musik">Musik</a>
+      <a href="#pengaturan" data-section="pengaturan">Pengaturan</a>
+    </nav>
   </header>
 
-  <nav>
-    <button onclick="showPage('beranda')">Beranda</button>
-    <button onclick="showPage('siswa')">Data Siswa</button>
-    <button onclick="showPage('absensi')">Absensi</button>
-    <button onclick="showPage('jadwal')">Jadwal</button>
-  </nav>
-
   <main>
-    <section id="beranda">
-      <h2>Selamat Datang!</h2>
-      <p>Website kelas VII untuk mengelola informasi dan kegiatan kelas.</p>
+    <section id="beranda" class="section visible">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="kicker"><span class="pulse"></span> SYSTEM ONLINE · CLASS PORTAL</div>
+          <h1 id="class-title">VII KELAS AKTIF</h1>
+          <p id="teacher-line">Satu kelas. Banyak cerita. Satu tempat untuk semuanya.</p>
+          <div class="hero-buttons"><button class="btn btn-primary" data-go="absensi">Buka absensi <span>↗</span></button><button class="btn btn-ghost" data-go="kenangan">Jelajahi kenangan</button></div>
+          <div class="hero-meta"><span>◈ DIGITAL CLASSROOM</span><span id="today-label">TODAY · --</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="orbit orbit-1"></div><div class="orbit orbit-2"></div><div class="core"><span>N</span></div><div class="art-label art-top">CLASS / 001</div><div class="art-label art-bottom">STAY CONNECTED_</div></div>
+      </div>
+
+      <div class="section-head"><div><span class="kicker">OVERVIEW / 01</span><h2>Dashboard <span class="accent">kelas</span></h2><p>Ringkasan aktivitas kelas dalam satu tampilan.</p></div><div class="live-chip"><span class="pulse"></span> LIVE DATA</div></div>
+      <div class="stats">
+        <article class="stat-card"><div class="stat-top"><span>JUMLAH SISWA</span><span class="stat-symbol">◉</span></div><strong id="stat-students">00</strong><small>TERDAFTAR DI KELAS</small></article>
+        <article class="stat-card"><div class="stat-top"><span>JADWAL PELAJARAN</span><span class="stat-symbol">▦</span></div><strong id="stat-lessons">00</strong><small>SESI TERSIMPAN</small></article>
+        <article class="stat-card"><div class="stat-top"><span>FOTO KENANGAN</span><span class="stat-symbol">▧</span></div><strong id="stat-memories">00</strong><small>MOMEN KELAS</small></article>
+        <article class="stat-card"><div class="stat-top"><span>CATATAN ABSENSI</span><span class="stat-symbol">✓</span></div><strong id="stat-attendance">00</strong><small>REKAMAN PRESENSI</small></article>
+      </div>
+      <div class="home-grid">
+        <article class="panel feature-panel"><span class="kicker">NOTICE BOARD</span><h3>Stay sharp.<br><span class="accent">Stay together.</span></h3><p>Periksa jadwal, catat absensi, dan simpan momen yang bakal jadi cerita nanti.</p><div class="feature-line"><span>01 / INFO KELAS</span><span>✳</span></div></article>
+        <article class="panel quick-panel"><span class="kicker">QUICK ACCESS</span><h3>Akses cepat</h3><button class="quick-link" data-go="siswa"><span class="quick-icon">◉</span><span><b>Daftar siswa</b><small>Lihat nama dan keterangan</small></span><span class="arrow">↗</span></button><button class="quick-link" data-go="pelajaran"><span class="quick-icon">▦</span><span><b>Jadwal pelajaran</b><small>Atur agenda belajar</small></span><span class="arrow">↗</span></button><button class="quick-link" data-go="musik"><span class="quick-icon">♫</span><span><b>Class playlist</b><small>Putar musik kelas</small></span><span class="arrow">↗</span></button></article>
+      </div>
     </section>
 
-    <section id="siswa" class="hidden">
-      <h2>Data Siswa</h2>
-      <p>Fitur data siswa akan dihubungkan ke database Supabase.</p>
+    <section id="struktur" class="section">
+      <div class="section-head"><div><span class="kicker">ORGANIZATION / 02</span><h2>Struktur <span class="accent">kelas</span></h2><p>Susunan pengurus kelas.</p></div><button class="btn btn-primary" id="add-structure">＋ Jabatan</button></div>
+      <div id="structure-list" class="structure-grid"></div><button class="btn btn-primary" id="save-structure">Simpan perubahan</button>
     </section>
 
-    <section id="absensi" class="hidden">
-      <h2>Absensi Siswa</h2>
-      <label for="tanggal">Tanggal</label>
-      <input id="tanggal" type="date">
-      <label for="nama">Nama siswa</label>
-      <input id="nama" placeholder="Masukkan nama siswa">
-      <label for="kehadiran">Kehadiran</label>
-      <select id="kehadiran">
-        <option>Hadir</option>
-        <option>Izin</option>
-        <option>Sakit</option>
-        <option>Alfa</option>
-      </select>
-      <button onclick="saveAttendance()">Simpan Absensi</button>
-      <p id="status">Database belum dihubungkan.</p>
+    <section id="siswa" class="section">
+      <div class="section-head"><div><span class="kicker">CLASS DIRECTORY / 03</span><h2>Data <span class="accent">siswa</span></h2><p>Nama, nomor absen, dan keterangan siswa.</p></div><button class="btn btn-primary" id="add-student">＋ Tambah siswa</button></div>
+      <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>No. Absen</th><th>Nama siswa</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="student-list"></tbody></table></div><button class="btn btn-primary" id="save-students">Simpan data siswa</button></div>
     </section>
 
-    <section id="jadwal" class="hidden">
-      <h2>Jadwal Pelajaran</h2>
-      <p>Jadwal pelajaran akan ditambahkan pada tahap berikutnya.</p>
+    <section id="piket" class="section">
+      <div class="section-head"><div><span class="kicker">CLEAN CLASS / 04</span><h2>Jadwal <span class="accent">piket</span></h2><p>Atur petugas kebersihan setiap hari.</p></div><button class="btn btn-primary" id="add-piket">＋ Tambah hari</button></div>
+      <div id="piket-list" class="piket-grid"></div><button class="btn btn-primary" id="save-piket">Simpan jadwal piket</button>
+    </section>
+
+    <section id="pelajaran" class="section">
+      <div class="section-head"><div><span class="kicker">LEARNING SCHEDULE / 05</span><h2>Jadwal <span class="accent">pelajaran</span></h2><p>Daftar mata pelajaran, jam, dan guru.</p></div><button class="btn btn-primary" id="add-lesson">＋ Tambah pelajaran</button></div>
+      <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>Hari</th><th>Jam</th><th>Mata pelajaran</th><th>Guru</th><th>Aksi</th></tr></thead><tbody id="lesson-list"></tbody></table></div><button class="btn btn-primary" id="save-lessons">Simpan jadwal pelajaran</button></div>
+    </section>
+
+    <section id="absensi" class="section">
+      <div class="section-head"><div><span class="kicker">ATTENDANCE LOG / 06</span><h2>Absensi <span class="accent">siswa</span></h2><p>Catat status siswa berdasarkan tanggal.</p></div></div>
+      <div class="panel"><label class="field-label" for="attendance-date">Tanggal absensi</label><input class="date-input" type="date" id="attendance-date"><div class="table-wrap"><table><thead><tr><th>Nama siswa</th><th>Status</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="attendance-list"></tbody></table></div><p class="hint">Status: Hadir, Izin, Sakit, atau Alpa. Data disimpan di server.</p></div>
+      <div class="panel"><span class="kicker">DAILY LOG</span><h3>Riwayat tanggal terpilih</h3><div id="attendance-history" class="history-list"></div></div>
+    </section>
+
+    <section id="kenangan" class="section">
+      <div class="section-head"><div><span class="kicker">MEMORY ARCHIVE / 07</span><h2>Foto <span class="accent">kenangan</span></h2><p>Kumpulan momen terbaik kelas.</p></div></div>
+      <form id="memory-form" class="panel form-grid"><label>Judul foto<input name="title" placeholder="Contoh: Study tour 2026" required></label><label>Caption<input name="caption" placeholder="Ceritakan momen ini"></label><label>Unggah foto · maks. 15 MB<input name="file" type="file" accept="image/jpeg,image/png,image/gif,image/webp"></label><label>Atau URL foto HTTPS<input name="url" type="url" placeholder="https://..."></label><button class="btn btn-primary" type="submit">＋ Tambah kenangan</button></form>
+      <div id="memory-list" class="memory-grid"></div>
+    </section>
+
+    <section id="musik" class="section">
+      <div class="section-head"><div><span class="kicker">AUDIO SYSTEM / 08</span><h2>Class <span class="accent">playlist</span></h2><p>Putar musik untuk menemani aktivitas kelas.</p></div></div>
+      <div class="panel player-panel"><div class="vinyl"><span>♫</span></div><div class="player-info"><span class="kicker">NOW SELECTED</span><h3 id="now-playing">Pilih lagu untuk mulai</h3><p>NEONCLASS AUDIO PLAYER</p></div><audio id="audio-player" controls preload="metadata"></audio><label class="autoplay-control"><input id="music-autoplay" type="checkbox"> Putar lagu berikutnya otomatis</label><p class="hint autoplay-hint">Browser biasanya memerlukan satu kali tekan tombol Putar terlebih dahulu. Setelah itu, lagu berikutnya dapat diputar otomatis.</p></div>
+      <form id="music-form" class="panel form-grid"><label>Nama lagu<input name="title" placeholder="Judul lagu"></label><label>File audio · maks. 15 MB<input name="file" type="file" accept="audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/aac,audio/x-wav" required></label><button class="btn btn-primary" type="submit">＋ Unggah musik</button></form><div id="music-list" class="playlist"></div>
+    </section>
+
+    <section id="ekstra" class="section">
+      <div class="section-head"><div><span class="kicker">AFTER SCHOOL / 09</span><h2>Ekstra <span class="accent">kelas</span></h2><p>Agenda kegiatan tambahan setelah jam sekolah.</p></div></div>
+      <div class="extra-grid">
+        <article class="panel extra-card"><span class="extra-day">KAMIS</span><div class="extra-icon">✦</div><h3>Muhadhoroh</h3><p>Latihan berbicara di depan umum, pidato, dan kegiatan keagamaan.</p><div class="extra-time"><span>Waktu</span><strong>Jam 12.00 hingga selesai</strong></div><div class="extra-time"><span>Pelaksanaan</span><strong>Setelah sekolah</strong></div></article>
+        <article class="panel extra-card"><span class="extra-day">AHAD</span><div class="extra-icon">⚑</div><h3>Hizbul Wathan</h3><p>Kegiatan kepanduan untuk melatih kedisiplinan, kemandirian, dan kerja sama.</p><div class="extra-time"><span>Waktu</span><strong>Jam 12.00 hingga selesai</strong></div><div class="extra-time"><span>Pelaksanaan</span><strong>Setelah sekolah</strong></div></article>
+      </div>
+      <p class="hint">Catatan: waktu kegiatan mengikuti informasi kelas dan dapat disesuaikan jika ada perubahan dari sekolah.</p>
+    </section>
+
+    <section id="pengaturan" class="section">
+      <div class="section-head"><div><span class="kicker">CONFIGURATION / 10</span><h2>Pengaturan <span class="accent">kelas</span></h2><p>Sesuaikan identitas portal kelas.</p></div></div>
+      <form id="settings-form" class="panel form-grid"><label>Nama kelas<input id="setting-class" name="className" required></label><label>Nama wali kelas<input id="setting-teacher" name="teacher"></label><button class="btn btn-primary" type="submit">Simpan pengaturan</button></form>
+      <div class="warning"><b>⚠ MODE TANPA LOGIN</b><p>Siapa pun yang mengetahui alamat website dapat melihat dan mengubah data, menghapus foto, serta mengunggah file. Gunakan hanya untuk data non-sensitif. Untuk publik, sebaiknya tambahkan login atau batasi akses dengan layanan hosting.</p></div>
+      <div class="panel"><span class="kicker">DEPLOYMENT</span><h3>Siap dipasang online</h3><p class="hint">Jalankan dengan Node.js 18+, lalu deploy ke layanan yang mendukung Node.js. Pastikan penyimpanan file persisten tersedia karena database dan upload disimpan ke disk.</p><p class="hint">Jika platform hosting menggunakan filesystem sementara, data bisa hilang saat restart/deploy. Gunakan persistent disk atau pindahkan database dan media ke layanan terkelola.</p></div>
     </section>
   </main>
-
-  <script>
-    function showPage(id) {
-      document.querySelectorAll('main section').forEach(section => {
-        section.classList.toggle('hidden', section.id !== id);
-      });
-    }
-
-    function saveAttendance() {
-      document.getElementById('status').textContent =
-        'Database Supabase belum dihubungkan. Absensi belum tersimpan.';
-    }
-
-    document.getElementById('tanggal').value =
-      new Date().toLocaleDateString('en-CA');
-  </script>
+  <footer><span class="footer-mark">VII</span><span id="footer-class">XI NEON CLASS</span><small>BUILT FOR THE CLASS · <span id="footer-year"></span></small></footer>
+  <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
