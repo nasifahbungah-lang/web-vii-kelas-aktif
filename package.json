@@ -11,6 +11,6 @@
     "helmet": "^8.0.0",
     "multer": "^2.0.0",
     "express-rate-limit": "^7.5.0",
-"serverless-http": "^3.2.0""
+"serverless-http": "^3.2.0"
   }
 }
