@@ -113,8 +113,6 @@ const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch
 const safeText = (v, max, fallback = "") => String(v ?? fallback).trim().slice(0, max);
 
 async function saveUpload(file) {
-
-async function saveUpload(file) {
   const ext = path.extname(file.originalname)
     .toLowerCase()
     .replace(/[^.a-z0-9]/g, "")
