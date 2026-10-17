@@ -23,10 +23,10 @@ const supabase = useSupabase ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_
 for (const dir of [DATA_DIR, UPLOAD_DIR]) fs.mkdirSync(dir, { recursive: true });
 
 const initialData = {
-  className: "VII KELAS AKTIF", teacher: "Nama Wali Kelas",
+  className: "VII KELAS AKTIF", teacher: "Assalilatul Maflahah",
   structure: [
-    { role: "Ketua Kelas", name: "Nama Ketua" }, { role: "Wakil Ketua", name: "Nama Wakil" },
-    { role: "Sekretaris", name: "Nama Sekretaris" }, { role: "Bendahara", name: "Nama Bendahara" }
+    { role: "Ketua Kelas", name: "Adam" }, { role: "Wakil Ketua", name: "Nabila" },
+    { role: "Sekretaris", name: "Faza" }, { role: "Bendahara", name: "Fina" }
   ],
   students: Array.from({ length: 17 }, (_, i) => ({ id: i + 1, name: `Nama Siswa ${i + 1}`, number: String(i + 1).padStart(2, "0"), note: "—" })),
   piket: [
