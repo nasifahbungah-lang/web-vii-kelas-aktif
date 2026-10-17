@@ -51,12 +51,22 @@ const initialData = {
 };
 
 function readLocalDB() {
-  if (!fs.existsSync(DB_FILE)) fs.writeFileSync(DB_FILE, JSON.stringify(initialData, null, 2));
-  const data = JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
-  if (!Array.isArray(data.students) || data.students.length < 17) data.students = initialData.students;
-  data.className = "VII KELAS AKTIF";
-  data.extras = data.extras || initialData.extras;
-  return data;
+  
+if (!fs.existsSync(DB_FILE)) {
+  if (process.env.NETLIFY || process.env.VERCEL) {
+    return initialData;
+  }
+  fs.writeFileSync(DB_FILE, JSON.stringify(initialData, null, 2));
+}
+
+const data = JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
+if (!Array.isArray(data.students) || data.students.length < 17) {
+  data.students = initialData.students;
+}
+data.className = "VII KELAS AKTIF";
+data.extras = data.extras || initialData.extras;
+return data;
+
 }
 async function getDB() {
   if (!useSupabase) return readLocalDB();
