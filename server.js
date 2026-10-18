@@ -21,7 +21,9 @@ const SUPABASE_BUCKET = process.env.SUPABASE_BUCKET || "class-assets";
 const useSupabase = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
 const supabase = useSupabase ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
 
-for (const dir of [DATA_DIR, UPLOAD_DIR]) fs.mkdirSync(dir, { recursive: true });
+if (!process.env.NETLIFY && !process.env.VERCEL) {
+  for (const dir of [DATA_DIR, UPLOAD_DIR]) fs.mkdirSync(dir, { recursive: true });
+}
 
 const initialData = {
   className: "VII KELAS AKTIF",
