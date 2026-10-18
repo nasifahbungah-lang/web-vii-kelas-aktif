@@ -4,3 +4,60 @@
 @media(max-width:1050px){.topbar{padding:0 18px}.menu-toggle{display:block}.nav{display:none;position:absolute;left:12px;right:12px;top:68px;background:#100e1d;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:var(--shadow);flex-wrap:wrap;z-index:8}.nav.open{display:flex}.nav a{padding:10px 12px}.hero-art{right:-5%;opacity:.48}.hero-copy{max-width:620px}.hero{padding:40px 30px}}@media(max-width:720px){main{padding:22px 14px 60px}.topbar{height:65px}.hero{padding:31px 22px;min-height:350px}.hero-art{width:230px;height:230px;right:-50px;top:65%;opacity:.27}.orbit-1{width:200px;height:200px}.orbit-2{width:160px;height:220px}.core{width:90px;height:90px;border-radius:23px}.core span{font-size:45px}.hero h1{font-size:clamp(36px,10vw,55px);letter-spacing:-2px}.hero-meta{gap:12px;margin-top:27px}.section-head{align-items:flex-start;flex-direction:column;margin-top:32px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat-card{padding:14px}.stat-top{font-size:8px}.stat-card strong{font-size:29px}.stat-card small{font-size:8px}.home-grid{grid-template-columns:1fr}.structure-grid,.piket-grid,.memory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.memory-card img{height:160px}.form-grid{grid-template-columns:1fr}.live-chip{align-self:flex-start}}@media(max-width:460px){.brand{font-size:12px}.brand-mark{width:34px;height:34px}.structure-grid,.piket-grid,.memory-grid{grid-template-columns:1fr}.memory-card img{height:220px}.hero-buttons .btn{width:100%}.panel{padding:16px}.player-panel{grid-template-columns:62px 1fr}.vinyl{width:60px;height:60px}.hero-meta{font-size:8px}.section-head h2{font-size:28px}footer{flex-wrap:wrap;font-size:8px}}
 
 .autoplay-control{grid-column:1/-1;display:flex;align-items:center;gap:9px;color:var(--ink);font-size:11px}.autoplay-control input{width:17px;height:17px;accent-color:#a78bfa}.autoplay-hint{grid-column:1/-1;margin:0}.extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.extra-card{position:relative;overflow:hidden}.extra-day{display:inline-block;font:10px "DM Mono",monospace;letter-spacing:2px;color:var(--neon);border:1px solid #a78bfa40;background:#a78bfa12;border-radius:99px;padding:7px 10px}.extra-icon{float:right;color:var(--neon);font-size:27px}.extra-card h3{font-size:22px;margin:22px 0 8px}.extra-card p{color:var(--muted);font-size:12px;line-height:1.7;min-height:42px}.extra-time{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:12px 0 0;margin-top:12px;font-size:11px}.extra-time span{color:var(--muted)}.extra-time strong{text-align:right;color:#e9d5ff}@media(max-width:720px){.extra-grid{grid-template-columns:1fr}}
+
+/* Header branding: lebih rapi di layar HP */
+.brand {
+  gap: 12px;
+  min-width: 0;
+  letter-spacing: 1.2px;
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 12px;
+  font-size: 20px;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.brand > span:last-child {
+  line-height: 1.35;
+}
+
+.brand .accent {
+  white-space: nowrap;
+}
+
+.brand small {
+  letter-spacing: 2px;
+  line-height: 1.5;
+}
+
+@media (max-width: 460px) {
+  .topbar {
+    gap: 8px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .brand {
+    gap: 9px;
+    font-size: 11px;
+    letter-spacing: 0.8px;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    font-size: 18px;
+    border-radius: 10px;
+  }
+
+  .brand small {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+  }
+}
