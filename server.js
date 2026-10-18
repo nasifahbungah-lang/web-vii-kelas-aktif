@@ -26,7 +26,7 @@ if (!process.env.NETLIFY && !process.env.VERCEL) {
 }
 
 const initialData = {
-  className: "VII KELAS AKTIF",
+  className: process.env.CLASS_NAME || "VIII KELAS AKTIF",
   teacher: "Nama Wali Kelas",
   structure: [
     { role: "Ketua Kelas", name: "Nama Ketua" },
