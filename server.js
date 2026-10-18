@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
@@ -23,12 +24,20 @@ const supabase = useSupabase ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_
 for (const dir of [DATA_DIR, UPLOAD_DIR]) fs.mkdirSync(dir, { recursive: true });
 
 const initialData = {
-  className: "VII KELAS AKTIF", teacher: "Nama Wali Kelas",
+  className: "VII KELAS AKTIF",
+  teacher: "Nama Wali Kelas",
   structure: [
-    { role: "Ketua Kelas", name: "Nama Ketua" }, { role: "Wakil Ketua", name: "Nama Wakil" },
-    { role: "Sekretaris", name: "Nama Sekretaris" }, { role: "Bendahara", name: "Nama Bendahara" }
+    { role: "Ketua Kelas", name: "Nama Ketua" },
+    { role: "Wakil Ketua", name: "Nama Wakil" },
+    { role: "Sekretaris", name: "Nama Sekretaris" },
+    { role: "Bendahara", name: "Nama Bendahara" }
   ],
-  students: Array.from({ length: 17 }, (_, i) => ({ id: i + 1, name: `Nama Siswa ${i + 1}`, number: String(i + 1).padStart(2, "0"), note: "—" })),
+  students: Array.from({ length: 17 }, (_, i) => ({
+    id: i + 1,
+    name: `Nama Siswa ${i + 1}`,
+    number: String(i + 1).padStart(2, "0"),
+    note: "—"
+  })),
   piket: [
     { day: "Sabtu", names: "Nama Siswa 1, Nama Siswa 2, Nama Siswa 3" },
     { day: "Ahad", names: "Nama Siswa 4, Nama Siswa 5, Nama Siswa 6" },
@@ -47,17 +56,37 @@ const initialData = {
     { day: "Kamis", name: "Muhadhoroh", time: "12.00 hingga selesai", note: "Setelah sekolah" },
     { day: "Ahad", name: "Hizbul Wathan", time: "12.00 hingga selesai", note: "Setelah sekolah" }
   ],
-  attendance: [], memories: [], music: []
+  attendance: [],
+  memories: [],
+  music: []
 };
 
-function readLocalDB() {
-  if (!fs.existsSync(DB_FILE)) fs.writeFileSync(DB_FILE, JSON.stringify(initialData, null, 2));
-  const data = JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
-  if (!Array.isArray(data.students) || data.students.length < 17) data.students = initialData.students;
+function normalizeDB(input = {}) {
+  const data = { ...initialData, ...input };
+
+  for (const key of [
+    "structure", "students", "piket", "lessons",
+    "extras", "attendance", "memories", "music"
+  ]) {
+    if (!Array.isArray(data[key])) {
+      data[key] = initialData[key].map(item =>
+        item && typeof item === "object" ? { ...item } : item
+      );
+    }
+  }
+
   data.className = "VII KELAS AKTIF";
-  data.extras = data.extras || initialData.extras;
   return data;
 }
+
+function readLocalDB() {
+  if (!fs.existsSync(DB_FILE)) {
+    fs.writeFileSync(DB_FILE, JSON.stringify(initialData, null, 2));
+  }
+  const raw = JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
+  return normalizeDB(raw);
+}
+
 async function getDB() {
   if (!useSupabase) return readLocalDB();
   const { data, error } = await supabase.from("class_data").select("data").eq("id", "main").maybeSingle();
@@ -67,9 +96,7 @@ async function getDB() {
     if (insertError) throw insertError;
     return initialData;
   }
-  const value = data.data || initialData;
-  value.extras = value.extras || initialData.extras;
-  return value;
+  return normalizeDB(data.data || initialData);return normalizeDB(data.data || initialData);
 }
 async function saveDB(db) {
   if (!useSupabase) {

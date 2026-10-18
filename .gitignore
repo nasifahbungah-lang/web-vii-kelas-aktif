@@ -2,3 +2,28 @@ node_modules/
 .env
 .DS_Store
 *.log
+
+# File cadangan dan percobaan lokal
+*.backup
+*.backup*
+*.save
+fix.js
+tes.js
+migrate-media.js
+website-kelas-neon-online/
+data/db-backup-sebelum-supabase.json
+data/db.backup.json
+
+# File cadangan dan percobaan lokal
+*.backup
+*.backup*
+*.save
+fix.js
+tes.js
+migrate-media.js
+website-kelas-neon-online/
+data/db-backup-sebelum-supabase.json
+data/db.backup.json
+
+# Database lokal berisi data kelas
+/data/db.json
