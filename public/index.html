@@ -73,20 +73,25 @@
     </section>
 
     <section id="pelajaran" class="section">
-      <div class="section-head"><div><span class="kicker">LEARNING SCHEDULE / 05</span><h2>Jadwal <span class="accent">pelajaran</span></h2><p>Daftar mata pelajaran, jam, dan guru.</p></div>
-      <article class="panel today-schedule" style="margin:18px 0;padding:20px">
-  <span class="kicker">VIII KELAS HEBAT</span>
-  <h3 id="today-schedule-title">Jadwal Hari Ini</h3>
-  <p id="today-schedule-date" class="hint">Memuat tanggal...</p>
-  <div id="today-schedule-list">
-    <p class="hint">Memuat jadwal pelajaran...</p>
+  <div class="section-head">
+    <div>
+      <span class="kicker">LEARNING SCHEDULE / 05</span>
+      <h2>Jadwal <span class="accent">pelajaran</span></h2>
+      <p>Jadwal pelajaran sesuai hari ini.</p>
+    </div>
   </div>
-</article>
-<button class="btn btn-primary" id="add-lesson">＋ Tambah pelajaran</button></div>
-      <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>Hari</th><th>Jam</th><th>Mata pelajaran</th><th>Guru</th><th>Aksi</th></tr></thead><tbody id="lesson-list"></tbody></table></div><button class="btn btn-primary" id="save-lessons">Simpan jadwal pelajaran</button></div>
-    </section>
 
-    <section id="absensi" class="section">
+  <article class="panel today-schedule" style="display:block;width:100%;box-sizing:border-box;margin:24px 0;padding:clamp(24px,5vw,40px);border-radius:24px">
+    <span class="kicker">VIII KELAS HEBAT</span>
+    <h3 id="today-schedule-title" style="font-size:clamp(1.5rem,5vw,2.2rem);line-height:1.3;margin:16px 0">Jadwal Hari Ini</h3>
+    <p id="today-schedule-date" class="hint" style="font-size:1rem;margin-bottom:24px">Memuat tanggal...</p>
+    <div id="today-schedule-list" style="font-size:clamp(1.1rem,4vw,1.35rem);line-height:1.8">
+      <p class="hint">Memuat jadwal pelajaran...</p>
+    </div>
+  </article>
+</section>
+
+<section id="absensi" class="section">
       <div class="section-head"><div><span class="kicker">ATTENDANCE LOG / 06</span><h2>Absensi <span class="accent">siswa</span></h2><p>Catat status siswa berdasarkan tanggal.</p></div></div>
       <div class="panel"><label class="field-label" for="attendance-date">Tanggal absensi</label><input class="date-input" type="date" id="attendance-date"><div class="table-wrap"><table><thead><tr><th>Nama siswa</th><th>Status</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="attendance-list"></tbody></table></div><p class="hint">Status: Hadir, Izin, Sakit, atau Alpa. Data disimpan di server.</p></div>
       <div class="panel"><span class="kicker">DAILY LOG</span><h3>Riwayat tanggal terpilih</h3><div id="attendance-history" class="history-list"></div></div>
