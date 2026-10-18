@@ -19,7 +19,7 @@ async function refresh(){try{data=await api("/api/data");renderAll();}catch(e){t
 function renderAll(){
   $("#class-title").textContent="VIII KELAS HEBAT";
   $("#teacher-line").textContent=`Wali kelas: ${data.teacher||"Belum diatur"} · Satu kelas. Banyak cerita.`;
-  $("#footer-class").textContent=data.className||"NEON CLASS";
+  $("#footer-class").textContent="KELAS HEBAT";
   $("#stat-students").textContent=String(data.students.length).padStart(2,"0");
   $("#stat-lessons").textContent=String(data.lessons.length).padStart(2,"0");
   $("#stat-memories").textContent=String(data.memories.length).padStart(2,"0");
