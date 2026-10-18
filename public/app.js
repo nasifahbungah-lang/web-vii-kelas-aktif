@@ -53,3 +53,78 @@ $("#audio-player").addEventListener("ended",()=>{if(!$("#music-autoplay").checke
 async function deleteMusic(id){if(!confirm("Hapus lagu ini dari playlist?"))return;try{await api(`/api/music/${id}`,{method:"DELETE"});data.music=data.music.filter(m=>m.id!==id);renderMusic();toast("Lagu dihapus.");}catch(e){toast(e.message)}}
 $("#settings-form").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/settings",jsonOpts("PUT",{className:$("#setting-class").value,teacher:$("#setting-teacher").value}));await refresh();toast("Pengaturan tersimpan.");}catch(err){toast(err.message)}});
 const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+section))showSection(section);});
+
+
+// TODAY SCHEDULE AUTO
+(async function () {
+  const title = document.getElementById('today-schedule-title');
+  const date = document.getElementById('today-schedule-date');
+  const list = document.getElementById('today-schedule-list');
+  if (!title || !date || !list) return;
+
+  const now = new Date();
+  const day = new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long', timeZone: 'Asia/Jakarta'
+  }).format(now);
+
+  const tanggal = new Intl.DateTimeFormat('id-ID', {
+    dateStyle: 'full', timeZone: 'Asia/Jakarta'
+  }).format(now);
+
+  title.textContent = 'Jadwal Hari Ini — ' +
+    day.charAt(0).toUpperCase() + day.slice(1);
+  date.textContent = tanggal;
+
+  try {
+    const response = await fetch('/api/lessons', { cache: 'no-store' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+
+    const data = await response.json();
+    const lessons = Array.isArray(data) ? data :
+      (data.lessons || data.data || []);
+
+    const normalize = s => String(s || '').toLocaleLowerCase('id-ID').trim();
+    const today = normalize(day);
+    const aliases = today === 'minggu' ? ['minggu', 'ahad'] :
+      today === 'ahad' ? ['ahad', 'minggu'] : [today];
+
+    const todaysLessons = lessons.filter(item =>
+      aliases.includes(normalize(item.day))
+    );
+
+    list.replaceChildren();
+
+    if (!todaysLessons.length) {
+      const p = document.createElement('p');
+      p.className = 'hint';
+      p.textContent = 'Belum ada jadwal untuk hari ini.';
+      list.appendChild(p);
+      return;
+    }
+
+    const ul = document.createElement('ul');
+    ul.style.paddingLeft = '20px';
+
+    todaysLessons.forEach(item => {
+      const li = document.createElement('li');
+      li.style.margin = '10px 0';
+
+      const subject = document.createElement('strong');
+      subject.textContent = item.subject || 'Mata pelajaran';
+
+      const detail = document.createElement('div');
+      detail.className = 'hint';
+      detail.textContent = [item.time, item.teacher]
+        .filter(Boolean).join(' · ');
+
+      li.append(subject);
+      if (detail.textContent) li.appendChild(detail);
+      ul.appendChild(li);
+    });
+
+    list.appendChild(ul);
+  } catch (error) {
+    list.textContent = 'Jadwal belum dapat dimuat. Periksa koneksi dan API server.';
+    console.error('Jadwal hari ini:', error);
+  }
+})();
