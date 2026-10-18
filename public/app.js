@@ -56,75 +56,69 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
 
 
 // TODAY SCHEDULE AUTO
-(async function () {
+(function () {
   const title = document.getElementById('today-schedule-title');
   const date = document.getElementById('today-schedule-date');
   const list = document.getElementById('today-schedule-list');
   if (!title || !date || !list) return;
 
+  const schedule = {
+    'Minggu': [
+      'Pembiasaan pagi', 'Matematika', 'Bahasa Inggris',
+      'IPA Terpadu', 'Qurditas'
+    ],
+    'Senin': [
+      'Pembiasaan pagi', 'Matematika', 'A. Akhlak',
+      'IPS Terpadu', 'Bahasa Indonesia'
+    ],
+    'Selasa': [
+      'Pembiasaan pagi', 'Matematika', 'Pendidikan Pancasila',
+      'Fikih', 'IPS Terpadu'
+    ],
+    'Rabu': [
+      'Pembiasaan pagi', 'Bahasa Arab/Nashor', 'IPA Terpadu',
+      'Bahasa Indonesia', 'Seni Rupa/TIK'
+    ],
+    'Kamis': [
+      'Pembiasaan pagi', 'PJOK', 'Tahfidz',
+      'Bahasa Arab/Nashor', 'TIK'
+    ],
+    'Sabtu': [
+      'Apel Pagi', 'Bahasa Inggris', 'KMD', 'SKI', 'Bahasa Daerah'
+    ]
+  };
+
   const now = new Date();
   const day = new Intl.DateTimeFormat('id-ID', {
     weekday: 'long', timeZone: 'Asia/Jakarta'
   }).format(now);
-
-  const tanggal = new Intl.DateTimeFormat('id-ID', {
+  const dateText = new Intl.DateTimeFormat('id-ID', {
     dateStyle: 'full', timeZone: 'Asia/Jakarta'
   }).format(now);
 
-  title.textContent = 'Jadwal Hari Ini — ' +
-    day.charAt(0).toUpperCase() + day.slice(1);
-  date.textContent = tanggal;
+  const capitalDay = day.charAt(0).toUpperCase() + day.slice(1);
+  title.textContent = 'Jadwal Hari Ini — ' + capitalDay;
+  date.textContent = dateText;
+  list.replaceChildren();
 
-  try {
-    const response = await fetch('/api/lessons', { cache: 'no-store' });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-
-    const data = await response.json();
-    const lessons = Array.isArray(data) ? data :
-      (data.lessons || data.data || []);
-
-    const normalize = s => String(s || '').toLocaleLowerCase('id-ID').trim();
-    const today = normalize(day);
-    const aliases = today === 'minggu' ? ['minggu', 'ahad'] :
-      today === 'ahad' ? ['ahad', 'minggu'] : [today];
-
-    const todaysLessons = lessons.filter(item =>
-      aliases.includes(normalize(item.day))
-    );
-
-    list.replaceChildren();
-
-    if (!todaysLessons.length) {
-      const p = document.createElement('p');
-      p.className = 'hint';
-      p.textContent = 'Belum ada jadwal untuk hari ini.';
-      list.appendChild(p);
-      return;
-    }
-
-    const ul = document.createElement('ul');
-    ul.style.paddingLeft = '20px';
-
-    todaysLessons.forEach(item => {
-      const li = document.createElement('li');
-      li.style.margin = '10px 0';
-
-      const subject = document.createElement('strong');
-      subject.textContent = item.subject || 'Mata pelajaran';
-
-      const detail = document.createElement('div');
-      detail.className = 'hint';
-      detail.textContent = [item.time, item.teacher]
-        .filter(Boolean).join(' · ');
-
-      li.append(subject);
-      if (detail.textContent) li.appendChild(detail);
-      ul.appendChild(li);
-    });
-
-    list.appendChild(ul);
-  } catch (error) {
-    list.textContent = 'Jadwal belum dapat dimuat. Periksa koneksi dan API server.';
-    console.error('Jadwal hari ini:', error);
+  const lessons = schedule[capitalDay] || [];
+  if (!lessons.length) {
+    const p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = 'Tidak ada jadwal sekolah untuk hari ini.';
+    list.appendChild(p);
+    return;
   }
+
+  const ul = document.createElement('ul');
+  ul.style.paddingLeft = '20px';
+  lessons.forEach((subject, index) => {
+    const li = document.createElement('li');
+    li.style.margin = '10px 0';
+    const strong = document.createElement('strong');
+    strong.textContent = subject;
+    li.appendChild(strong);
+    ul.appendChild(li);
+  });
+  list.appendChild(ul);
 })();
