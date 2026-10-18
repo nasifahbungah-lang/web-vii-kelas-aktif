@@ -17,7 +17,7 @@ $$("[data-go]").forEach(b=>b.addEventListener("click",()=>showSection(b.dataset.
 $("#menu-toggle").addEventListener("click",()=>{const nav=$("#main-nav");const open=nav.classList.toggle("open");$("#menu-toggle").setAttribute("aria-expanded",String(open));});
 async function refresh(){try{data=await api("/api/data");renderAll();}catch(e){toast("Gagal memuat data: "+e.message);}}
 function renderAll(){
-  $("#class-title").textContent=data.className||"VII KELAS AKTIF";
+  $("#class-title").textContent=data.className||"VIII KELAS AKTIF";
   $("#teacher-line").textContent=`Wali kelas: ${data.teacher||"Belum diatur"} · Satu kelas. Banyak cerita.`;
   $("#footer-class").textContent=data.className||"NEON CLASS";
   $("#stat-students").textContent=String(data.students.length).padStart(2,"0");
