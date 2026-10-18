@@ -77,7 +77,7 @@ function normalizeDB(input = {}) {
     }
   }
 
-  data.className = "VII KELAS AKTIF";
+  data.className = safeText(data.className, 100, "VIII KELAS HEBAT");
   return data;
 }
 
