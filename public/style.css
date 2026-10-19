@@ -63,7 +63,31 @@
 }
 
 /* Footer kelas VIII: rapi dan responsif */
-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 24px 16px;
+  text-align: center;
+  line-height: 1.7;
+}
+
+footer .footer-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-size: 19px;
+  line-height: 1;
+  border-radius: 10px;
+  white-space: nowrap;
+}footer {
   display: flex;
   align-items: center;
   justify-content: center;
