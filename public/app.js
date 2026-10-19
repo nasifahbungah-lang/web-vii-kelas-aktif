@@ -25,7 +25,7 @@ function renderAll(){
   $("#stat-memories").textContent=String(data.memories.length).padStart(2,"0");
   $("#stat-attendance").textContent=String(data.attendance.length).padStart(2,"0");
   $("#setting-class").value=data.className||"";$("#setting-teacher").value=data.teacher||"";
-  renderStructure();renderStudents();renderPiket();renderAttendance();renderMemories();renderMusic;
+  renderStructure();renderStudents();renderPiket();renderAttendance();renderMemories();renderMusic();
 }
 function renderStructure(){$("#structure-list").innerHTML=data.structure.map((x,i)=>`<article class="structure-card"><span class="role-label">ROLE / ${String(i+1).padStart(2,"0")}</span><label class="field-label">Jabatan<input data-i="${i}" data-k="role" value="${esc(x.role)}"></label><label class="field-label">Nama<input data-i="${i}" data-k="name" value="${esc(x.name)}"></label><button class="remove-btn" data-remove-structure="${i}">Hapus jabatan</button></article>`).join("")||'<div class="empty">Belum ada struktur kelas.</div>';$$("[data-remove-structure]").forEach(b=>b.onclick=()=>{data.structure.splice(+b.dataset.removeStructure,1);renderStructure();});}
 $("#add-structure").onclick=()=>{data.structure.push({role:"Jabatan baru",name:""});renderStructure();};
