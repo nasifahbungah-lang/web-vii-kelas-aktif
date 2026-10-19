@@ -69,7 +69,7 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
       'IPS Terpadu', 'Bahasa Indonesia'
     ],
     'Selasa': [
-      'Pembiasaan pagi', 'Matematika', 'Pendidikan Pancasila',
+      'Pembiasaan pagi', 'Matematika', 'PJOK',
       'Fikih', 'IPS Terpadu'
     ],
     'Rabu': [
@@ -77,7 +77,7 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
       'Bahasa Indonesia', 'Seni Rupa/TIK'
     ],
     'Kamis': [
-      'Pembiasaan pagi', 'PJOK', 'Tahfidz',
+      'Pembiasaan pagi', 'Pendidikan Pancasila', 'Tahfidz',
       'Bahasa Arab/Nashor', 'TIK'
     ],
     'Sabtu': [
