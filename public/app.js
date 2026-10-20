@@ -217,8 +217,13 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
       qbox.textContent = `Kuis selesai! Skor kamu ${score}/${quiz.length}.`;
       $("quiz-progress").textContent = "Hasil akhir";
       opts.replaceChildren();
-      $("quiz-feedback").textContent = "Hebat! Tekan Main Lagi untuk mengacak soal baru.";
-      next.textContent = "Main Lagi";
+      $("quiz-feedback").textContent = `Ronde selesai! Skor ${score}/${quiz.length}. Soal baru dimulai dalam 3 detik...`;
+          next.textContent = "Menyiapkan soal baru...";
+          next.disabled = true;
+          setTimeout(() => {
+            next.disabled = false;
+            startQuiz();
+          }, 3000);
     }
   };
 
