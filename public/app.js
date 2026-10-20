@@ -85,7 +85,14 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
     ]
   };
 
+  let offset = 0;
+  const controls = document.createElement('div');
+  controls.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:12px 0';
+
+  function showSchedule() {
   const now = new Date();
+  now.setDate(now.getDate() + offset);
+
   const day = new Intl.DateTimeFormat('id-ID', {
     weekday: 'long', timeZone: 'Asia/Jakarta'
   }).format(now);
@@ -118,4 +125,17 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
     ul.appendChild(li);
   });
   list.appendChild(ul);
+  }
+
+  const todayBtn = document.createElement('button');
+  todayBtn.textContent = 'Hari Ini';
+  todayBtn.onclick = () => { offset = 0; showSchedule(); };
+
+  const yesterdayBtn = document.createElement('button');
+  yesterdayBtn.textContent = 'Jadwal Kemarin';
+  yesterdayBtn.onclick = () => { offset = -1; showSchedule(); };
+
+  controls.append(todayBtn, yesterdayBtn);
+  list.parentElement.insertBefore(controls, list);
+  showSchedule();
 })();
