@@ -27,6 +27,9 @@
       <a href="#pengaturan" data-section="pengaturan">Pengaturan</a>
     
       <a href="#game" data-section="game">Game</a>
+    
+      <a href="#preset-am" data-section="preset-am">Preset AM</a>
+
     </nav>
   </header>
 
@@ -162,6 +165,42 @@
 
    media ke layanan terkelola.</p></div>
     </section>
+  
+    <section id="preset-am" class="section">
+      <h2>Preset Alight Motion</h2>
+      <p>Tempel tautan video TikTok yang membagikan preset.</p>
+      <form id="preset-form" class="preset-form">
+        <label for="preset-name">Nama preset</label>
+        <input id="preset-name" maxlength="100"
+          placeholder="Contoh: Shake Velocity" required>
+        <label for="preset-link">Tautan video TikTok</label>
+        <input id="preset-link" type="url" maxlength="2048"
+          placeholder="https://www.tiktok.com/..." required>
+        <label for="preset-download">Tautan unduhan (opsional)</label>
+        <input id="preset-download" type="url" maxlength="2048"
+          placeholder="Link XML atau file preset jika tersedia">
+        <label for="preset-format">Format preset</label>
+        <select id="preset-format">
+          <option value="Belum diketahui">Belum diketahui</option>
+          <option value="XML">XML</option>
+          <option value="Alight Motion">Alight Motion</option>
+        </select>
+        <label for="preset-size">Ukuran file (MB, jika diketahui)</label>
+        <input id="preset-size" type="number" min="0" step="0.1"
+          placeholder="Contoh: 5.2">
+        <button type="submit">Simpan Preset</button>
+      </form>
+      <input id="preset-search" type="search"
+        placeholder="Cari nama preset..." aria-label="Cari preset">
+      <label class="preset-filter">
+        <input id="preset-large" type="checkbox">
+        Tampilkan file minimal 5 MB saja
+      </label>
+      <p id="preset-notice" aria-live="polite"></p>
+      <div id="preset-list"></div>
+      <p class="hint">Daftar tersimpan di browser perangkat ini. Tautan video tidak otomatis menyediakan file preset.</p>
+    </section>
+
   </main>
   <footer><span class="footer-mark">VIII</span><span id="footer-class">KELAS HEBAT</span><small>BUILT FOR THE CLASS · <span id="footer-year"></span></small></footer>
   <div id="toast" role="status" aria-live="polite"></div>

@@ -265,3 +265,138 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
   });
   draw();
 })();
+
+
+/* Preset AM: daftar link TikTok dan link unduhan yang diberikan pengguna */
+(() => {
+  const $ = id => document.getElementById(id);
+  const form = $("preset-form");
+  if (!form) return;
+
+  const storageKey = "kelasVIII_preset_am_v1";
+  let items = [];
+  try {
+    items = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    if (!Array.isArray(items)) items = [];
+  } catch (_) { items = []; }
+
+  function validUrl(value, hosts) {
+    try {
+      const u = new URL(value);
+      return u.protocol === "https:" &&
+        hosts.some(host => u.hostname === host ||
+          u.hostname.endsWith("." + host));
+    } catch (_) { return false; }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(items));
+      $("preset-notice").textContent = "Daftar berhasil disimpan di browser ini.";
+      return true;
+    } catch (_) {
+      $("preset-notice").textContent = "Penyimpanan browser penuh atau tidak tersedia.";
+      return false;
+    }
+  }
+
+  function addLink(card, label, url) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = label;
+    card.appendChild(a);
+  }
+
+  function render() {
+    const list = $("preset-list");
+    list.replaceChildren();
+    const term = $("preset-search").value.trim().toLowerCase();
+    const large = $("preset-large").checked;
+
+    const shown = items.filter(item =>
+      item.name.toLowerCase().includes(term) &&
+      (!large || (Number.isFinite(item.size) && item.size >= 5))
+    );
+
+    if (!shown.length) {
+      const p = document.createElement("p");
+      p.textContent = "Belum ada preset yang cocok.";
+      list.appendChild(p);
+      return;
+    }
+
+    shown.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "preset-card";
+      const title = document.createElement("h3");
+      title.textContent = item.name;
+      card.appendChild(title);
+
+      const details = document.createElement("p");
+      details.textContent = "Format: " + item.format + " · Ukuran: " +
+        (Number.isFinite(item.size) ? item.size + " MB" : "belum diketahui");
+      card.appendChild(details);
+
+      addLink(card, "Buka TikTok", item.tiktok);
+      if (item.download) addLink(card, "Buka tautan unduhan", item.download);
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "preset-delete";
+      del.textContent = "Hapus";
+      del.onclick = () => {
+        items = items.filter(x => x.id !== item.id);
+        save();
+        render();
+      };
+      card.appendChild(del);
+      list.appendChild(card);
+    });
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const name = $("preset-name").value.trim();
+    const tiktok = $("preset-link").value.trim();
+    const download = $("preset-download").value.trim();
+    const sizeText = $("preset-size").value.trim();
+    const size = sizeText === "" ? null : Number(sizeText);
+
+    if (!name || !validUrl(tiktok, ["tiktok.com"])) {
+      $("preset-notice").textContent = "Masukkan nama dan tautan HTTPS TikTok yang valid.";
+      return;
+    }
+    if (download && !validUrl(download, [
+      "mediafire.com", "drive.google.com", "mega.nz",
+      "github.com", "dropbox.com"
+    ])) {
+      $("preset-notice").textContent =
+        "Tautan unduhan harus HTTPS dari sumber yang didukung.";
+      return;
+    }
+    if (size !== null && (!Number.isFinite(size) || size < 0)) {
+      $("preset-notice").textContent = "Ukuran file tidak valid.";
+      return;
+    }
+
+    items.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      name, tiktok, download,
+      format: $("preset-format").value,
+      size
+    });
+
+    if (!save()) {
+      items.shift();
+      return;
+    }
+    form.reset();
+    render();
+  });
+
+  $("preset-search").addEventListener("input", render);
+  $("preset-large").addEventListener("change", render);
+  render();
+})();
