@@ -148,17 +148,3 @@ footer small {
  margin:12px auto;border:2px solid #a78bfa;border-radius:8px;
  background:#090914;touch-action: none}
 .snake-controls{flex-direction:column;align-items:center}
-
-/* Preset AM */
-.preset-form{display:grid;gap:9px;margin:16px 0;padding:16px;
- border:1px solid #a78bfa55;border-radius:14px}
-.preset-form input,.preset-form select,#preset-search{
- width:100%;max-width:100%;box-sizing:border-box;padding:11px;
- border:1px solid #a78bfa66;border-radius:9px}
-.preset-form button,.preset-card a,.preset-delete{
- display:inline-block;padding:10px 13px;margin:5px 5px 5px 0;
- border-radius:9px;cursor:pointer}
-.preset-card{margin:12px 0;padding:15px;border:1px solid #a78bfa55;
- border-radius:13px;overflow-wrap:anywhere}
-.preset-card a{color:inherit;border:1px solid #a78bfa66}
-.preset-filter{display:flex;align-items:center;gap:8px;margin:12px 0}

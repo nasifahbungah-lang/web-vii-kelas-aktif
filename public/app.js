@@ -146,23 +146,39 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
 (() => {
   const $ = id => document.getElementById(id);
   const quizBank = [
-    {q:"Planet yang dikenal sebagai Planet Merah adalah ...", a:["Venus","Mars","Jupiter","Merkurius"], k:1},
-    {q:"Proses tumbuhan membuat makanan disebut ...", a:["Respirasi","Evaporasi","Fotosintesis","Kondensasi"], k:2},
-    {q:"Rumus kimia air adalah ...", a:["CO2","O2","NaCl","H2O"], k:3},
-    {q:"Organ tubuh yang memompa darah adalah ...", a:["Paru-paru","Jantung","Ginjal","Lambung"], k:1},
-    {q:"Satuan gaya dalam SI adalah ...", a:["Joule","Watt","Newton","Meter"], k:2},
-    {q:"Benua terbesar di dunia adalah ...", a:["Asia","Afrika","Eropa","Australia"], k:0},
-    {q:"Hewan yang mengalami metamorfosis sempurna adalah ...", a:["Kucing","Kupu-kupu","Ayam","Kambing"], k:1},
-    {q:"Pusat tata surya kita adalah ...", a:["Bumi","Bulan","Matahari","Mars"], k:2}
-  ];
+{q:"Organ yang menyerap sebagian besar sari makanan adalah ...",a:["Lambung","Usus halus","Kerongkongan","Usus besar"],k:1},
+{q:"Enzim pada air liur yang membantu mencerna amilum adalah ...",a:["Pepsin","Tripsin","Amilase","Lipase"],k:2},
+{q:"Pembuluh darah yang membawa darah keluar dari jantung disebut ...",a:["Vena","Arteri","Kapiler","Alveolus"],k:1},
+{q:"Tempat pertukaran gas oksigen dan karbon dioksida di paru-paru adalah ...",a:["Bronkus","Trakea","Laring","Alveolus"],k:3},
+{q:"Satuan gaya dalam SI adalah ...",a:["Joule","Watt","Newton","Meter"],k:2},
+{q:"Jika gaya 20 N menggerakkan benda sejauh 3 m searah gaya, usaha yang dilakukan adalah ...",a:["6 J","23 J","60 J","80 J"],k:2},
+{q:"Perpindahan kalor melalui zat tanpa perpindahan partikel secara keseluruhan disebut ...",a:["Konveksi","Konduksi","Radiasi","Evaporasi"],k:1},
+{q:"Bunyi tidak dapat merambat melalui ...",a:["Air","Besi","Udara","Ruang hampa"],k:3},
+{q:"Banyak getaran tiap detik disebut ...",a:["Amplitudo","Frekuensi","Periode","Panjang gelombang"],k:1},
+{q:"Bayangan pada cermin datar bersifat ...",a:["Nyata dan terbalik","Maya dan tegak","Nyata dan diperbesar","Maya dan terbalik"],k:1},
+{q:"Perubahan wujud dari cair menjadi gas disebut ...",a:["Membeku","Mengembun","Menguap","Menyublim"],k:2},
+{q:"Zat tunggal yang tidak dapat diuraikan secara kimia menjadi zat lebih sederhana disebut ...",a:["Campuran","Larutan","Senyawa","Unsur"],k:3},
+{q:"Gas yang dibutuhkan tumbuhan untuk fotosintesis adalah ...",a:["Oksigen","Karbon dioksida","Nitrogen","Hidrogen"],k:1},
+{q:"Planet terbesar dalam tata surya adalah ...",a:["Bumi","Saturnus","Jupiter","Neptunus"],k:2},
+{q:"Perubahan energi pada lampu yang menyala adalah ...",a:["Cahaya menjadi listrik","Listrik menjadi cahaya dan panas","Panas menjadi kimia","Gerak menjadi listrik"],k:1},
+{q:"Gaya yang menarik benda ke arah pusat Bumi adalah ...",a:["Gesek","Magnet","Pegas","Gravitasi"],k:3},
+{q:"Bagian tumbuhan yang paling banyak menyerap air dari tanah adalah ...",a:["Daun","Bunga","Akar","Buah"],k:2},
+{q:"Organ yang menyaring darah dan menghasilkan urine adalah ...",a:["Jantung","Ginjal","Hati","Pankreas"],k:1},
+{q:"Peristiwa ketika cahaya berubah arah saat melewati dua medium berbeda disebut ...",a:["Pemantulan","Pembiasan","Penyerapan","Difraksi"],k:1},
+{q:"Sumber energi utama bagi sebagian besar ekosistem di Bumi adalah ...",a:["Bulan","Angin","Matahari","Tanah"],k:2}
+];
 
   let quiz = [];
+  let remainingQuiz = [];
   let qi = 0, score = 0, answered = false, finished = false;
   const qbox = $("quiz-question"), opts = $("quiz-options");
   const next = $("quiz-next");
 
   function startQuiz() {
-    quiz = [...quizBank].sort(() => Math.random() - 0.5);
+    if (remainingQuiz.length === 0) {
+      remainingQuiz = [...quizBank].sort(() => Math.random() - 0.5);
+    }
+    quiz = remainingQuiz.splice(0, Math.min(8, remainingQuiz.length));
     qi = 0;
     score = 0;
     answered = false;
@@ -286,139 +302,4 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
     if(map[e.key]&&!$("snake-game").hidden){e.preventDefault();turn(dirs[map[e.key]]);}
   });
   draw();
-})();
-
-
-/* Preset AM: daftar link TikTok dan link unduhan yang diberikan pengguna */
-(() => {
-  const $ = id => document.getElementById(id);
-  const form = $("preset-form");
-  if (!form) return;
-
-  const storageKey = "kelasVIII_preset_am_v1";
-  let items = [];
-  try {
-    items = JSON.parse(localStorage.getItem(storageKey) || "[]");
-    if (!Array.isArray(items)) items = [];
-  } catch (_) { items = []; }
-
-  function validUrl(value, hosts) {
-    try {
-      const u = new URL(value);
-      return u.protocol === "https:" &&
-        hosts.some(host => u.hostname === host ||
-          u.hostname.endsWith("." + host));
-    } catch (_) { return false; }
-  }
-
-  function save() {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(items));
-      $("preset-notice").textContent = "Daftar berhasil disimpan di browser ini.";
-      return true;
-    } catch (_) {
-      $("preset-notice").textContent = "Penyimpanan browser penuh atau tidak tersedia.";
-      return false;
-    }
-  }
-
-  function addLink(card, label, url) {
-    const a = document.createElement("a");
-    a.href = url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.textContent = label;
-    card.appendChild(a);
-  }
-
-  function render() {
-    const list = $("preset-list");
-    list.replaceChildren();
-    const term = $("preset-search").value.trim().toLowerCase();
-    const large = $("preset-large").checked;
-
-    const shown = items.filter(item =>
-      item.name.toLowerCase().includes(term) &&
-      (!large || (Number.isFinite(item.size) && item.size >= 5))
-    );
-
-    if (!shown.length) {
-      const p = document.createElement("p");
-      p.textContent = "Belum ada preset yang cocok.";
-      list.appendChild(p);
-      return;
-    }
-
-    shown.forEach(item => {
-      const card = document.createElement("article");
-      card.className = "preset-card";
-      const title = document.createElement("h3");
-      title.textContent = item.name;
-      card.appendChild(title);
-
-      const details = document.createElement("p");
-      details.textContent = "Format: " + item.format + " · Ukuran: " +
-        (Number.isFinite(item.size) ? item.size + " MB" : "belum diketahui");
-      card.appendChild(details);
-
-      addLink(card, "Buka TikTok", item.tiktok);
-      if (item.download) addLink(card, "Buka tautan unduhan", item.download);
-
-      const del = document.createElement("button");
-      del.type = "button";
-      del.className = "preset-delete";
-      del.textContent = "Hapus";
-      del.onclick = () => {
-        items = items.filter(x => x.id !== item.id);
-        save();
-        render();
-      };
-      card.appendChild(del);
-      list.appendChild(card);
-    });
-  }
-
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    const name = $("preset-name").value.trim();
-    const tiktok = $("preset-link").value.trim();
-    const download = $("preset-download").value.trim();
-    const sizeText = $("preset-size").value.trim();
-    const size = sizeText === "" ? null : Number(sizeText);
-
-    if (!name || !validUrl(tiktok, ["tiktok.com"])) {
-      $("preset-notice").textContent = "Masukkan nama dan tautan HTTPS TikTok yang valid.";
-      return;
-    }
-    if (download && !validUrl(download, [
-      "mediafire.com", "drive.google.com", "mega.nz",
-      "github.com", "dropbox.com"
-    ])) {
-      $("preset-notice").textContent =
-        "Tautan unduhan harus HTTPS dari sumber yang didukung.";
-      return;
-    }
-    if (size !== null && (!Number.isFinite(size) || size < 0)) {
-      $("preset-notice").textContent = "Ukuran file tidak valid.";
-      return;
-    }
-
-    items.unshift({
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-      name, tiktok, download,
-      format: $("preset-format").value,
-      size
-    });
-
-    if (!save()) {
-      items.shift();
-      return;
-    }
-    form.reset();
-    render();
-  });
-
-  $("preset-search").addEventListener("input", render);
-  $("preset-large").addEventListener("change", render);
-  render();
 })();
