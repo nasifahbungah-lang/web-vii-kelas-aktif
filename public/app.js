@@ -139,3 +139,129 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
   list.parentElement.insertBefore(controls, list);
   showSchedule();
 })();
+
+
+
+/* Game kuis dan ular */
+(() => {
+  const $ = id => document.getElementById(id);
+  const quiz = [
+    {q:"Planet yang dikenal sebagai Planet Merah adalah ...",
+     a:["Venus","Mars","Jupiter","Merkurius"], k:1},
+    {q:"Proses tumbuhan membuat makanan disebut ...",
+     a:["Respirasi","Evaporasi","Fotosintesis","Kondensasi"], k:2},
+    {q:"Rumus kimia air adalah ...",
+     a:["CO2","O2","NaCl","H2O"], k:3},
+    {q:"Organ tubuh yang memompa darah adalah ...",
+     a:["Paru-paru","Jantung","Ginjal","Lambung"], k:1},
+    {q:"Satuan gaya dalam SI adalah ...",
+     a:["Joule","Watt","Newton","Meter"], k:2},
+    {q:"Benua terbesar di dunia adalah ...",
+     a:["Asia","Afrika","Eropa","Australia"], k:0},
+    {q:"Hewan yang mengalami metamorfosis sempurna adalah ...",
+     a:["Kucing","Kupu-kupu","Ayam","Kambing"], k:1},
+    {q:"Pusat tata surya kita adalah ...",
+     a:["Bumi","Bulan","Matahari","Mars"], k:2}
+  ];
+  let qi=0, score=0, answered=false, finished=false;
+  const qbox=$("quiz-question"), opts=$("quiz-options");
+  const next=$("quiz-next");
+
+  function renderQuiz(){
+    answered=false;
+    $("quiz-feedback").textContent="";
+    $("quiz-score").textContent=score;
+    $("quiz-progress").textContent=`Soal ${qi+1} dari ${quiz.length}`;
+    qbox.textContent=quiz[qi].q;
+    opts.replaceChildren();
+    quiz[qi].a.forEach((answer,i)=>{
+      const b=document.createElement("button");
+      b.type="button"; b.textContent=String.fromCharCode(65+i)+". "+answer;
+      b.onclick=()=>{
+        if(answered)return;
+        answered=true;
+        const correct=i===quiz[qi].k;
+        if(correct)score++;
+        $("quiz-score").textContent=score;
+        $("quiz-feedback").textContent=correct?"Benar! 🎉":"Belum tepat. Jawaban: "+quiz[qi].a[quiz[qi].k];
+        [...opts.children].forEach((el,n)=>el.disabled=true);
+        next.textContent=qi===quiz.length-1?"Lihat Hasil":"Soal Berikutnya";
+      };
+      opts.appendChild(b);
+    });
+    next.textContent="Pilih Jawaban";
+  }
+  next.onclick=()=>{
+    if(finished){qi=0;score=0;finished=false;renderQuiz();return;}
+    if(!answered){$("quiz-feedback").textContent="Pilih jawaban dahulu.";return;}
+    if(qi<quiz.length-1){qi++;renderQuiz();}
+    else{
+      finished=true;
+      qbox.textContent=`Kuis selesai! Skor kamu ${score}/${quiz.length}.`;
+      $("quiz-progress").textContent="Hasil akhir";
+      opts.replaceChildren();
+      $("quiz-feedback").textContent="Hebat! Kamu bisa mencoba lagi.";
+      next.textContent="Main Lagi";
+    }
+  };
+  renderQuiz();
+
+  document.querySelectorAll("[data-game]").forEach(b=>{
+    b.onclick=()=>{
+      const snake=b.dataset.game==="snake";
+      $("quiz-game").hidden=snake;
+      $("snake-game").hidden=!snake;
+    };
+  });
+
+  const canvas=$("snake-canvas"), ctx=canvas.getContext("2d");
+  const cell=15, cells=20;
+  let snake, food, dir, pending, timer=null, alive=false, snakeScore=0;
+  function placeFood(){
+    do {food={x:Math.floor(Math.random()*cells),y:Math.floor(Math.random()*cells)}}
+    while(snake.some(p=>p.x===food.x&&p.y===food.y));
+  }
+  function draw(){
+    ctx.fillStyle="#090914";ctx.fillRect(0,0,300,300);
+    ctx.fillStyle="#fb7185";ctx.fillRect(food.x*cell,food.y*cell,cell-1,cell-1);
+    snake.forEach((p,i)=>{
+      ctx.fillStyle=i===0?"#c084fc":"#7c3aed";
+      ctx.fillRect(p.x*cell,p.y*cell,cell-1,cell-1);
+    });
+  }
+  function start(){
+    clearInterval(timer);
+    snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];
+    dir={x:1,y:0};pending=dir;snakeScore=0;alive=true;
+    $("snake-score").textContent="0";
+    $("snake-status").textContent="Arahkan ular dengan tombol.";
+    placeFood();draw();timer=setInterval(tick,150);
+  }
+  function tick(){
+    if(!alive)return;
+    dir=pending;
+    const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+    const eating=head.x===food.x&&head.y===food.y;
+    if(head.x<0||head.x>=cells||head.y<0||head.y>=cells||
+      snake.slice(0,eating?snake.length:snake.length-1).some(p=>p.x===head.x&&p.y===head.y)){
+      alive=false;clearInterval(timer);
+      $("snake-status").textContent="Game selesai! Skor: "+snakeScore+". Tekan Mulai / Ulangi.";
+      return;
+    }
+    snake.unshift(head);
+    if(eating){snakeScore++;$("snake-score").textContent=snakeScore;placeFood();}
+    else snake.pop();
+    draw();
+  }
+  function turn(d){
+    if(d.x!==-dir.x||d.y!==-dir.y)pending=d;
+  }
+  const dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+  document.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>turn(dirs[b.dataset.dir]));
+  $("snake-start").onclick=start;
+  document.addEventListener("keydown",e=>{
+    const map={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};
+    if(map[e.key]&&!$("snake-game").hidden){e.preventDefault();turn(dirs[map[e.key]]);}
+  });
+  draw();
+})();

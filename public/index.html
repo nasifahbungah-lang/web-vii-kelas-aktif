@@ -25,6 +25,8 @@
       <a href="#kenangan" data-section="kenangan">Kenangan</a>
       <a href="#musik" data-section="musik">Musik</a>
       <a href="#pengaturan" data-section="pengaturan">Pengaturan</a>
+    
+      <a href="#game" data-section="game">Game</a>
     </nav>
   </header>
 
@@ -122,7 +124,43 @@
       <div class="section-head"><div><span class="kicker">CONFIGURATION / 10</span><h2>Pengaturan <span class="accent">kelas</span></h2><p>Sesuaikan identitas portal kelas.</p></div></div>
       <form id="settings-form" class="panel form-grid"><label>Nama kelas<input id="setting-class" name="className" required></label><label>Nama wali kelas<input id="setting-teacher" name="teacher"></label><button class="btn btn-primary" type="submit">Simpan pengaturan</button></form>
       <div class="warning"><b>⚠ MODE TANPA LOGIN</b><p>Siapa pun yang mengetahui alamat website dapat melihat dan mengubah data, menghapus foto, serta mengunggah file. Gunakan hanya untuk data non-sensitif. Untuk publik, sebaiknya tambahkan login atau batasi akses dengan layanan hosting.</p></div>
-      <div class="panel"><span class="kicker">DEPLOYMENT</span><h3>Siap dipasang online</h3><p class="hint">Jalankan dengan Node.js 18+, lalu deploy ke layanan yang mendukung Node.js. Pastikan penyimpanan file persisten tersedia karena database dan upload disimpan ke disk.</p><p class="hint">Jika platform hosting menggunakan filesystem sementara, data bisa hilang saat restart/deploy. Gunakan persistent disk atau pindahkan database dan media ke layanan terkelola.</p></div>
+      <div class="panel"><span class="kicker">DEPLOYMENT</span><h3>Siap dipasang online</h3><p class="hint">Jalankan dengan Node.js 18+, lalu deploy ke layanan yang mendukung Node.js. Pastikan penyimpanan file persisten tersedia karena database dan upload disimpan ke disk.</p><p class="hint">Jika platform hosting menggunakan filesystem sementara, data bisa hilang saat restart/deploy. Gunakan persistent disk atau pindahkan database dan
+    <section id="game" class="section">
+      <h2>🎮 Game Kelas VIII</h2>
+      <div class="game-tabs">
+        <button type="button" data-game="quiz">🧠 Kuis Pengetahuan</button>
+        <button type="button" data-game="snake">🐍 Game Ular</button>
+      </div>
+
+      <article id="quiz-game" class="game-card">
+        <h3>Kuis Ilmu Pengetahuan</h3>
+        <p id="quiz-progress">Soal 1</p>
+        <h4 id="quiz-question"></h4>
+        <div id="quiz-options" class="quiz-options"></div>
+        <p id="quiz-feedback" aria-live="polite"></p>
+        <p>Skor: <strong id="quiz-score">0</strong></p>
+        <button id="quiz-next" type="button">Mulai Kuis</button>
+      </article>
+
+      <article id="snake-game" class="game-card" hidden>
+        <h3>Game Ular</h3>
+        <p>Skor: <strong id="snake-score">0</strong></p>
+        <canvas id="snake-canvas" width="300" height="300"
+          aria-label="Papan permainan ular"></canvas>
+        <div class="snake-controls">
+          <button type="button" data-dir="up">⬆️</button>
+          <div>
+            <button type="button" data-dir="left">⬅️</button>
+            <button type="button" data-dir="down">⬇️</button>
+            <button type="button" data-dir="right">➡️</button>
+          </div>
+        </div>
+        <button id="snake-start" type="button">Mulai / Ulangi</button>
+        <p id="snake-status" aria-live="polite">Tekan Mulai untuk bermain.</p>
+      </article>
+    </section>
+
+   media ke layanan terkelola.</p></div>
     </section>
   </main>
   <footer><span class="footer-mark">VIII</span><span id="footer-class">KELAS HEBAT</span><small>BUILT FOR THE CLASS · <span id="footer-year"></span></small></footer>

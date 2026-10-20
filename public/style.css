@@ -131,3 +131,20 @@ footer small {
     font-size: 8px;
   }
 }
+
+
+/* Game kelas VIII */
+.game-tabs,.snake-controls{display:flex;gap:8px;justify-content:center;
+ flex-wrap:wrap;margin:14px 0}
+.game-card{padding:18px;margin:16px 0;border:1px solid #a78bfa55;
+ border-radius:16px;background:#151226}
+.game-card[hidden]{display:none}
+.game-card button{padding:10px 14px;margin:4px;border:1px solid #a78bfa66;
+ border-radius:10px;cursor:pointer}
+.quiz-options{display:grid;gap:8px}
+.quiz-options button{text-align:left}
+.quiz-options button:disabled{opacity:.75}
+#snake-canvas{display:block;width:min(100%,300px);height:auto;
+ margin:12px auto;border:2px solid #a78bfa;border-radius:8px;
+ background:#090914;touch-action: none}
+.snake-controls{flex-direction:column;align-items:center}
