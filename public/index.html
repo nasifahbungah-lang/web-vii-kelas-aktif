@@ -166,12 +166,19 @@
     </section>
 
     <section id="preset-am" class="section">
-      <h2>Cari Preset di TikTok</h2>
-      <p>Temukan video preset Alight Motion langsung melalui TikTok.</p>
-      <a class="btn btn-primary" href="https://www.tiktok.com/search?q=preset%20alight%20motion"
-         target="_blank" rel="noopener noreferrer">
-        Cari Preset di TikTok
-      </a>
+      <h2>Cari Preset Alight Motion</h2>
+      <p>Tempel tautan video TikTok yang berisi preset.</p>
+      <form id="tiktok-preset-form">
+        <label for="tiktok-preset-link">Link video TikTok</label>
+        <input
+          id="tiktok-preset-link"
+          type="url"
+          placeholder="https://www.tiktok.com/@akun/video/..."
+          required
+        >
+        <button class="btn btn-primary" type="submit">Cari Preset</button>
+      </form>
+      <p id="tiktok-preset-status" aria-live="polite"></p>
     </section>
 
   </main>

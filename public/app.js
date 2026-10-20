@@ -303,3 +303,34 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
   });
   draw();
 })();
+
+/* Pencarian preset melalui tautan video TikTok */
+(() => {
+  const form = document.getElementById("tiktok-preset-form");
+  if (!form) return;
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const input = document.getElementById("tiktok-preset-link");
+    const status = document.getElementById("tiktok-preset-status");
+
+    try {
+      const url = new URL(input.value.trim());
+      const host = url.hostname.toLowerCase();
+
+      if (
+        url.protocol !== "https:" ||
+        !(host === "tiktok.com" || host.endsWith(".tiktok.com"))
+      ) {
+        status.textContent = "Masukkan tautan HTTPS dari TikTok.";
+        return;
+      }
+
+      status.textContent = "Membuka video TikTok...";
+      window.open(url.href, "_blank", "noopener,noreferrer");
+    } catch (_) {
+      status.textContent = "Tautan TikTok tidak valid.";
+    }
+  });
+})();
