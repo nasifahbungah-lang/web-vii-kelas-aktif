@@ -163,6 +163,177 @@ app.post("/api/memories", upload.single("file"), wrap(async (req, res) => { cons
 app.delete("/api/memories/:id", wrap(async (req, res) => { const db = await getDB(); const item = db.memories.find(m => m.id === Number(req.params.id)); await removeUpload(item?.url); db.memories = db.memories.filter(m => m.id !== Number(req.params.id)); await saveDB(db); res.json({ ok: true }); }));
 app.post("/api/music", upload.single("file"), wrap(async (req, res) => { if (!req.file || !req.file.mimetype.startsWith("audio/")) return res.status(400).json({ error: "Pilih file audio yang valid." }); const db = await getDB(); const url = await saveUpload(req.file); const item = { id: Date.now(), title: safeText(req.body.title, 100, path.basename(req.file.originalname, path.extname(req.file.originalname))), url }; db.music.push(item); await saveDB(db); res.json(item); }));
 app.delete("/api/music/:id", wrap(async (req, res) => { const db = await getDB(); const item = db.music.find(m => m.id === Number(req.params.id)); await removeUpload(item?.url); db.music = db.music.filter(m => m.id !== Number(req.params.id)); await saveDB(db); res.json({ ok: true }); }));
+
+
+// Mengambil tautan preset dari teks HTML publik yang berhasil diakses.
+async function findPublicPresetLinks(videoUrl) {
+const controller = new AbortController();
+const timer = setTimeout(() => controller.abort(), 7000);
+
+try {
+const response = await fetch(videoUrl, {
+headers: { "User-Agent": "Mozilla/5.0" },
+signal: controller.signal,
+redirect: "follow"
+});
+
+if (!response.ok) return [];
+const html = (await response.text()).slice(0, 1500000);
+const found = html.match(/https?:\\?\/\\?\/(?:[a-z0-9-]+\\?\.)*(?:alight\\?\.link|alightmotion\\?\.com)[^\\s"'<>\\\\]*/gi) || [];
+
+return [...new Set(found.map(value =>
+  value.replace(/\\\\u0026/g, "&").replace(/\\\\\//g, "/")
+))].filter(value => {
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" &&
+      (u.hostname === "alight.link" ||
+       u.hostname.endsWith(".alight.link") ||
+       u.hostname === "alightmotion.com" ||
+       u.hostname.endsWith(".alightmotion.com"));
+  } catch {
+    return false;
+  }
+}).slice(0, 10);
+
+} catch {
+return [];
+} finally {
+clearTimeout(timer);
+}
+}
+
+app.post("/api/tiktok-preset", wrap(async (req, res) => {
+  const raw = safeText(req.body?.url, 1000);
+  let videoUrl;
+
+  try {
+    videoUrl = new URL(raw);
+  } catch {
+    return res.status(400).json({ error: "Tautan TikTok tidak valid." });
+  }
+
+  const host = videoUrl.hostname.toLowerCase();
+  const isTikTokHost =
+    host === "tiktok.com" || host.endsWith(".tiktok.com");
+  const isShortLink =
+    host === "vt.tiktok.com" || host === "vm.tiktok.com";
+  const isVideoPath =
+    /^\/@[^/]+\/video\/\d+/.test(videoUrl.pathname) ||
+    /^\/t\/[A-Za-z0-9]+/.test(videoUrl.pathname) ||
+    /^\/embed\/v2\/\d+/.test(videoUrl.pathname);
+
+  if (
+    videoUrl.protocol !== "https:" ||
+    (!isTikTokHost && !isShortLink) ||
+    (!isVideoPath && !isShortLink)
+  ) {
+    return res.status(400).json({
+      error: "Masukkan tautan video TikTok yang valid."
+    });
+  }
+
+  if (host === "vt.tiktok.com" || host === "vm.tiktok.com") {
+    const redirectController = new AbortController();
+    const redirectTimeout = setTimeout(
+      () => redirectController.abort(), 10000
+    );
+    try {
+      const redirectResponse = await fetch(videoUrl.href, {
+        redirect: "follow",
+        headers: { "User-Agent": "Mozilla/5.0" },
+        signal: redirectController.signal
+      });
+      const resolvedUrl = new URL(redirectResponse.url);
+      const resolvedHost = resolvedUrl.hostname.toLowerCase();
+      if (
+        resolvedUrl.protocol !== "https:" ||
+        !(resolvedHost === "tiktok.com" ||
+          resolvedHost.endsWith(".tiktok.com")) ||
+        !/^\/@[^/]+\/video\/\d+/.test(resolvedUrl.pathname)
+      ) {
+        return res.status(502).json({
+          error: "Tautan pendek tidak berhasil diarahkan ke halaman video TikTok."
+        });
+      }
+      videoUrl = resolvedUrl;
+    } catch {
+      return res.status(502).json({
+        error: "Tidak dapat membuka tautan pendek TikTok. Coba lagi."
+      });
+    } finally {
+      clearTimeout(redirectTimeout);
+    }
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+
+  try {
+    const endpoint = "https://www.tiktok.com/oembed?url=" +
+      encodeURIComponent(videoUrl.href);
+    const response = await fetch(endpoint, {
+      headers: { Accept: "application/json" },
+      signal: controller.signal
+    });
+
+    if (!response.ok) {
+      return res.status(502).json({
+        error: "TikTok tidak menyediakan metadata video ini. Periksa apakah tautan dapat diakses."
+      });
+    }
+
+    const meta = await response.json();
+    const description = String(meta.title || "").trim().slice(0, 1000);
+    const author = String(meta.author_name || "").trim().slice(0, 200);
+
+    const videoIdMatch = videoUrl.pathname.match(/\/video\/(\d+)/);
+    const videoId = videoIdMatch ? videoIdMatch[1] : null;
+
+    if (!description && !author && !videoId) {
+      return res.status(502).json({
+        error: "Metadata video dan ID video tidak tersedia."
+      });
+    }
+    const links = [...description.matchAll(/https?:\/\/[^\s<>"']+/gi)]
+      .map(match => match[0].replace(/[),.!?]+$/, ""))
+      .filter(link => {
+        try {
+          const u = new URL(link);
+          return u.protocol === "https:" &&
+            (u.hostname === "alight.link" ||
+             u.hostname.endsWith(".alight.link") ||
+             u.hostname === "alightmotion.com" ||
+             u.hostname.endsWith(".alightmotion.com"));
+        } catch {
+          return false;
+        }
+      });
+
+    const publicLinks = await findPublicPresetLinks(videoUrl.href);
+
+    res.json({
+      ok: true,
+      title: description,
+      author,
+      thumbnail: typeof meta.thumbnail_url === "string" &&
+        meta.thumbnail_url.startsWith("https:")
+        ? meta.thumbnail_url : null,
+      videoId,
+      presetLinks: [...new Set([...links, ...publicLinks])],
+      message: (links.length || publicLinks.length)
+        ? "Tautan preset ditemukan pada informasi video."
+        : "Tautan preset belum ditemukan otomatis. Buka video TikTok asli dan periksa caption, komentar, atau profil pembuat."
+    });
+  } catch {
+    res.status(502).json({
+      error: "Tidak dapat mengambil metadata TikTok saat ini."
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
+}));
+
 app.use((err, _req, res, _next) => { console.error(err.message); const status = err instanceof multer.MulterError ? 400 : (err.status || 500); res.status(status).json({ error: err.message || "Terjadi kesalahan." }); });
 
 

@@ -309,28 +309,107 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
   const form = document.getElementById("tiktok-preset-form");
   if (!form) return;
 
-  form.addEventListener("submit", event => {
+  const input = document.getElementById("tiktok-preset-link");
+  const status = document.getElementById("tiktok-preset-status");
+
+  form.addEventListener("submit", async event => {
     event.preventDefault();
 
-    const input = document.getElementById("tiktok-preset-link");
-    const status = document.getElementById("tiktok-preset-status");
+    const url = input.value.trim();
 
     try {
-      const url = new URL(input.value.trim());
-      const host = url.hostname.toLowerCase();
+      const parsed = new URL(url);
+      const host = parsed.hostname.toLowerCase();
 
       if (
-        url.protocol !== "https:" ||
+        parsed.protocol !== "https:" ||
         !(host === "tiktok.com" || host.endsWith(".tiktok.com"))
       ) {
         status.textContent = "Masukkan tautan HTTPS dari TikTok.";
         return;
       }
 
-      status.textContent = "Membuka video TikTok...";
-      window.open(url.href, "_blank", "noopener,noreferrer");
+      status.textContent = "Memeriksa informasi video TikTok...";
+
+      const response = await fetch("/api/tiktok-preset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        status.textContent = result.error || "Video tidak dapat diperiksa.";
+        return;
+      }
+
+      status.replaceChildren();
+
+      const title = document.createElement("p");
+      title.textContent = "Judul: " + (result.title || "Tidak tersedia");
+      status.appendChild(title);
+
+      const author = document.createElement("p");
+      author.textContent = "Pembuat: " + (result.author || "Tidak tersedia");
+      status.appendChild(author);
+
+      if (result.thumbnail) {
+        const image = document.createElement("img");
+        image.src = result.thumbnail;
+        image.alt = "Pratinjau video TikTok";
+        image.loading = "lazy";
+        image.style.maxWidth = "100%";
+        image.style.borderRadius = "12px";
+        status.appendChild(image);
+      }
+
+      if (Array.isArray(result.presetLinks) && result.presetLinks.length) {
+        const heading = document.createElement("p");
+        heading.textContent = "Tautan preset yang ditemukan:";
+        status.appendChild(heading);
+
+        result.presetLinks.forEach(link => {
+          const a = document.createElement("a");
+          a.href = link;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = link;
+          status.appendChild(a);
+          status.appendChild(document.createElement("br"));
+        });
+      }
+
+      const message = document.createElement("p");
+      message.textContent = result.message || "Pemeriksaan selesai.";
+      status.appendChild(message);
+
+      const openVideo = document.createElement("a");
+      openVideo.href = url;
+      openVideo.target = "_blank";
+      openVideo.rel = "noopener noreferrer";
+      openVideo.textContent = "Buka video TikTok asli";
+
+      status.appendChild(openVideo);
+
+      if (result.videoId) {
+        const searchPreset = document.createElement("a");
+        searchPreset.href =
+          "https://www.google.com/search?q=" +
+          encodeURIComponent(
+            '"alight motion" "' + result.videoId + '" preset'
+          );
+        searchPreset.target = "_blank";
+        searchPreset.rel = "noopener noreferrer";
+        searchPreset.textContent = "Cari preset berdasarkan ID video";
+        searchPreset.style.display = "inline-block";
+        searchPreset.style.marginTop = "12px";
+        status.appendChild(document.createElement("br"));
+        status.appendChild(searchPreset);
+      }
     } catch (_) {
-      status.textContent = "Tautan TikTok tidak valid.";
+      status.textContent =
+        "Tidak dapat menghubungi layanan TikTok. Periksa koneksi atau coba lagi nanti.";
     }
   });
 })();
