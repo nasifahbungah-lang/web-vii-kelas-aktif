@@ -145,67 +145,84 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
 /* Game kuis dan ular */
 (() => {
   const $ = id => document.getElementById(id);
-  const quiz = [
-    {q:"Planet yang dikenal sebagai Planet Merah adalah ...",
-     a:["Venus","Mars","Jupiter","Merkurius"], k:1},
-    {q:"Proses tumbuhan membuat makanan disebut ...",
-     a:["Respirasi","Evaporasi","Fotosintesis","Kondensasi"], k:2},
-    {q:"Rumus kimia air adalah ...",
-     a:["CO2","O2","NaCl","H2O"], k:3},
-    {q:"Organ tubuh yang memompa darah adalah ...",
-     a:["Paru-paru","Jantung","Ginjal","Lambung"], k:1},
-    {q:"Satuan gaya dalam SI adalah ...",
-     a:["Joule","Watt","Newton","Meter"], k:2},
-    {q:"Benua terbesar di dunia adalah ...",
-     a:["Asia","Afrika","Eropa","Australia"], k:0},
-    {q:"Hewan yang mengalami metamorfosis sempurna adalah ...",
-     a:["Kucing","Kupu-kupu","Ayam","Kambing"], k:1},
-    {q:"Pusat tata surya kita adalah ...",
-     a:["Bumi","Bulan","Matahari","Mars"], k:2}
+  const quizBank = [
+    {q:"Planet yang dikenal sebagai Planet Merah adalah ...", a:["Venus","Mars","Jupiter","Merkurius"], k:1},
+    {q:"Proses tumbuhan membuat makanan disebut ...", a:["Respirasi","Evaporasi","Fotosintesis","Kondensasi"], k:2},
+    {q:"Rumus kimia air adalah ...", a:["CO2","O2","NaCl","H2O"], k:3},
+    {q:"Organ tubuh yang memompa darah adalah ...", a:["Paru-paru","Jantung","Ginjal","Lambung"], k:1},
+    {q:"Satuan gaya dalam SI adalah ...", a:["Joule","Watt","Newton","Meter"], k:2},
+    {q:"Benua terbesar di dunia adalah ...", a:["Asia","Afrika","Eropa","Australia"], k:0},
+    {q:"Hewan yang mengalami metamorfosis sempurna adalah ...", a:["Kucing","Kupu-kupu","Ayam","Kambing"], k:1},
+    {q:"Pusat tata surya kita adalah ...", a:["Bumi","Bulan","Matahari","Mars"], k:2}
   ];
-  let qi=0, score=0, answered=false, finished=false;
-  const qbox=$("quiz-question"), opts=$("quiz-options");
-  const next=$("quiz-next");
 
-  function renderQuiz(){
-    answered=false;
-    $("quiz-feedback").textContent="";
-    $("quiz-score").textContent=score;
-    $("quiz-progress").textContent=`Soal ${qi+1} dari ${quiz.length}`;
-    qbox.textContent=quiz[qi].q;
+  let quiz = [];
+  let qi = 0, score = 0, answered = false, finished = false;
+  const qbox = $("quiz-question"), opts = $("quiz-options");
+  const next = $("quiz-next");
+
+  function startQuiz() {
+    quiz = [...quizBank].sort(() => Math.random() - 0.5);
+    qi = 0;
+    score = 0;
+    answered = false;
+    finished = false;
+    renderQuiz();
+  }
+
+  function renderQuiz() {
+    answered = false;
+    $("quiz-feedback").textContent = "";
+    $("quiz-score").textContent = score;
+    $("quiz-progress").textContent = `Soal ${qi + 1} dari ${quiz.length}`;
+    qbox.textContent = quiz[qi].q;
     opts.replaceChildren();
-    quiz[qi].a.forEach((answer,i)=>{
-      const b=document.createElement("button");
-      b.type="button"; b.textContent=String.fromCharCode(65+i)+". "+answer;
-      b.onclick=()=>{
-        if(answered)return;
-        answered=true;
-        const correct=i===quiz[qi].k;
-        if(correct)score++;
-        $("quiz-score").textContent=score;
-        $("quiz-feedback").textContent=correct?"Benar! 🎉":"Belum tepat. Jawaban: "+quiz[qi].a[quiz[qi].k];
-        [...opts.children].forEach((el,n)=>el.disabled=true);
-        next.textContent=qi===quiz.length-1?"Lihat Hasil":"Soal Berikutnya";
+
+    quiz[qi].a.forEach((answer, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = String.fromCharCode(65 + i) + ". " + answer;
+      b.onclick = () => {
+        if (answered || finished) return;
+        answered = true;
+        const correct = i === quiz[qi].k;
+        if (correct) score++;
+        $("quiz-score").textContent = score;
+        $("quiz-feedback").textContent = correct
+          ? "Benar! 🎉"
+          : "Belum tepat. Jawaban: " + quiz[qi].a[quiz[qi].k];
+        [...opts.children].forEach(el => el.disabled = true);
+        next.textContent = qi === quiz.length - 1 ? "Lihat Hasil" : "Soal Berikutnya";
       };
       opts.appendChild(b);
     });
-    next.textContent="Pilih Jawaban";
+
+    next.textContent = "Pilih Jawaban";
   }
-  next.onclick=()=>{
-    if(finished){qi=0;score=0;finished=false;renderQuiz();return;}
-    if(!answered){$("quiz-feedback").textContent="Pilih jawaban dahulu.";return;}
-    if(qi<quiz.length-1){qi++;renderQuiz();}
-    else{
-      finished=true;
-      qbox.textContent=`Kuis selesai! Skor kamu ${score}/${quiz.length}.`;
-      $("quiz-progress").textContent="Hasil akhir";
+
+  next.onclick = () => {
+    if (finished) {
+      startQuiz();
+      return;
+    }
+    if (!answered) {
+      $("quiz-feedback").textContent = "Pilih jawaban dahulu.";
+      return;
+    }
+    if (qi < quiz.length - 1) {
+      qi++;
+      renderQuiz();
+    } else {
+      finished = true;
+      qbox.textContent = `Kuis selesai! Skor kamu ${score}/${quiz.length}.`;
+      $("quiz-progress").textContent = "Hasil akhir";
       opts.replaceChildren();
-      $("quiz-feedback").textContent="Hebat! Kamu bisa mencoba lagi.";
-      next.textContent="Main Lagi";
+      $("quiz-feedback").textContent = "Hebat! Tekan Main Lagi untuk mengacak soal baru.";
+      next.textContent = "Main Lagi";
     }
   };
-  renderQuiz();
 
+  startQuiz();
   document.querySelectorAll("[data-game]").forEach(b=>{
     b.onclick=()=>{
       const snake=b.dataset.game==="snake";
