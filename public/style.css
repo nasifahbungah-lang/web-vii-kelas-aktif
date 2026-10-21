@@ -148,3 +148,18 @@ footer small {
  margin:12px auto;border:2px solid #a78bfa;border-radius:8px;
  background:#090914;touch-action: none}
 .snake-controls{flex-direction:column;align-items:center}
+
+
+/* Intro dan tutorial kelas VIII */
+.intro-kelas{padding:55px 20px;margin:20px auto;border:1px solid #8b5cf6;border-radius:22px;background:radial-gradient(ellipse at top right,#4c1d95,#171026 50%,#080808);box-shadow:0 0 25px #8b5cf633;text-align:center;animation:introMuncul .8s ease-out}
+.intro-konten{max-width:750px;margin:auto}
+.intro-label{color:#c4b5fd;letter-spacing:3px;font-size:12px;font-weight:bold}
+.intro-kelas h1{color:#fff;font-size:clamp(28px,6vw,46px);text-shadow:0 0 16px #a855f7a6}
+.intro-kelas p,.tutorial-kelas p{color:#d4d4d8;line-height:1.7}
+.intro-tombol{display:inline-block;margin-top:14px;padding:12px 20px;border-radius:12px;background:#8b5cf6;color:#fff;text-decoration:none;font-weight:bold}
+.tutorial-kelas{margin:28px auto;padding:22px;border:1px solid #39265f;border-radius:18px;background:#100d18}
+.tutorial-kelas h2{color:#c4b5fd}
+.tutorial-kelas details{margin:12px 0;padding:15px;border:1px solid #39265f;border-radius:12px;background:#171321}
+.tutorial-kelas summary{color:#e9d5ff;cursor:pointer;font-weight:bold}
+@keyframes introMuncul{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.intro-kelas{animation:none}}
