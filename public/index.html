@@ -16,18 +16,7 @@
     <p class="intro-label">PORTAL DIGITAL KELAS</p>
     <h1>Selamat datang di website kelas 8</h1>
     <p>Tempat informasi kelas, jadwal pelajaran, absensi, foto kenangan, dan musik.</p>
-    <a href="#cara-menggunakan" class="intro-tombol">Cara Menggunakan Website</a>
   </div>
-</section>
-
-<section id="cara-menggunakan" class="tutorial-kelas">
-  <h2>Cara Menggunakan Website</h2>
-  <p>Pilih panduan di bawah untuk melihat penjelasan setiap fitur.</p>
-  <details><summary>Jadwal pelajaran</summary><p>Buka bagian Pelajaran untuk melihat jadwal kelas.</p></details>
-  <details><summary>Absensi kelas</summary><p>Buka bagian Absensi, pilih siswa dan status kehadiran, lalu simpan jika tersedia.</p></details>
-  <details><summary>Foto kenangan</summary><p>Buka bagian Foto Kenangan untuk melihat foto atau mengunggah foto jika fitur tersedia.</p></details>
-  <details><summary>Musik kelas</summary><p>Buka bagian Musik untuk memutar lagu atau menambahkan audio jika tersedia.</p></details>
-  <details><summary>Data siswa dan struktur kelas</summary><p>Buka bagian siswa atau struktur kelas untuk melihat informasi kelas.</p></details>
 </section>
 
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -204,29 +193,6 @@
   </main>
   <footer><span class="footer-mark">VIII</span><span id="footer-class">KELAS HEBAT</span><small>BUILT FOR THE CLASS · <span id="footer-year"></span></small></footer>
   <div id="toast" role="status" aria-live="polite"></div>
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  const intro = document.getElementById("intro-kelas");
-  const tutorial = document.getElementById("cara-menggunakan");
-  if (!intro || !tutorial || intro.dataset.animasiSiap) return;
-  intro.dataset.animasiSiap = "1";
-
-  tutorial.classList.remove("tutorial-muncul");
-  tutorial.style.display = "none";
-
-  setTimeout(function () {
-    intro.classList.add("intro-menghilang");
-    setTimeout(function () {
-      intro.style.display = "none";
-      tutorial.style.display = "block";
-      requestAnimationFrame(function () {
-        tutorial.classList.add("tutorial-muncul");
-      });
-    }, 1050);
-  }, 3000);
-});
-</script>
 
 </body>
 </html>
