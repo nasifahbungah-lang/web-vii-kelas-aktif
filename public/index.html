@@ -204,5 +204,29 @@
   </main>
   <footer><span class="footer-mark">VIII</span><span id="footer-class">KELAS HEBAT</span><small>BUILT FOR THE CLASS · <span id="footer-year"></span></small></footer>
   <div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const intro = document.getElementById("intro-kelas");
+  const tutorial = document.getElementById("cara-menggunakan");
+  if (!intro || !tutorial || intro.dataset.animasiSiap) return;
+  intro.dataset.animasiSiap = "1";
+
+  tutorial.classList.remove("tutorial-muncul");
+  tutorial.style.display = "none";
+
+  setTimeout(function () {
+    intro.classList.add("intro-menghilang");
+    setTimeout(function () {
+      intro.style.display = "none";
+      tutorial.style.display = "block";
+      requestAnimationFrame(function () {
+        tutorial.classList.add("tutorial-muncul");
+      });
+    }, 1050);
+  }, 3000);
+});
+</script>
+
 </body>
 </html>
