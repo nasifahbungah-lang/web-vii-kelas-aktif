@@ -382,19 +382,67 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
         status.appendChild(image);
       }
 
-      if (Array.isArray(result.presetLinks) && result.presetLinks.length) {
-        const heading = document.createElement("p");
-        heading.textContent = "Tautan preset yang ditemukan:";
+      const presets = Array.isArray(result.presets) && result.presets.length
+        ? result.presets
+        : (Array.isArray(result.presetLinks) ? result.presetLinks.map(link => ({ url: link })) : []);
+
+      if (presets.length) {
+        const heading = document.createElement("h3");
+        heading.textContent = "Preset Alight Motion ditemukan";
         status.appendChild(heading);
 
-        result.presetLinks.forEach(link => {
-          const a = document.createElement("a");
-          a.href = link;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.textContent = link;
-          status.appendChild(a);
-          status.appendChild(document.createElement("br"));
+        presets.forEach(preset => {
+          const link = typeof preset === "string" ? preset : preset.url;
+          if (!link) return;
+
+          let safeUrl;
+          try {
+            safeUrl = new URL(link);
+            if (safeUrl.protocol !== "https:") return;
+          } catch {
+            return;
+          }
+
+          const card = document.createElement("div");
+          card.style.cssText = "padding:14px;margin:12px 0;border:1px solid #8b5cf6;border-radius:14px;background:rgba(139,92,246,.08);";
+
+          if (preset.thumbnail) {
+            const image = document.createElement("img");
+            image.src = preset.thumbnail;
+            image.alt = preset.name || "Pratinjau preset";
+            image.loading = "lazy";
+            image.style.cssText = "width:100%;max-width:240px;border-radius:10px;display:block;margin-bottom:10px;";
+            card.appendChild(image);
+          }
+
+          const name = document.createElement("h4");
+          name.textContent = preset.name || "Preset Alight Motion";
+          name.style.margin = "0 0 8px";
+          card.appendChild(name);
+
+          const format = document.createElement("p");
+          format.textContent = "Format: " + (preset.format || preset.type || "Preset");
+          card.appendChild(format);
+
+          const source = document.createElement("p");
+          source.textContent = "Sumber: " + (preset.sourceLabel || preset.source || "TikTok");
+          card.appendChild(source);
+
+          if (preset.description || preset.detail) {
+            const detail = document.createElement("p");
+            detail.textContent = preset.description || preset.detail;
+            card.appendChild(detail);
+          }
+
+          const open = document.createElement("a");
+          open.href = safeUrl.href;
+          open.target = "_blank";
+          open.rel = "noopener noreferrer";
+          open.textContent = "Buka Preset";
+          open.style.cssText = "display:inline-block;padding:9px 14px;border-radius:9px;background:#7c3aed;color:white;text-decoration:none;font-weight:600;";
+          card.appendChild(open);
+
+          status.appendChild(card);
         });
       }
 

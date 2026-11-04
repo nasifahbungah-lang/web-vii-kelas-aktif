@@ -203,135 +203,44 @@ clearTimeout(timer);
 }
 }
 
-app.post("/api/tiktok-preset", wrap(async (req, res) => {
-  const raw = safeText(req.body?.url, 1000);
-  let videoUrl;
 
+app.post("/api/tiktok-preset", wrap(async (req, res) => {
+  const rawUrl = safeText(req.body?.url, 1000);
+
+  let videoUrl;
   try {
-    videoUrl = new URL(raw);
+    videoUrl = new URL(rawUrl);
   } catch {
-    return res.status(400).json({ error: "Tautan TikTok tidak valid." });
+    return res.status(400).json({ error: "Link TikTok tidak valid." });
   }
 
   const host = videoUrl.hostname.toLowerCase();
-  const isTikTokHost =
-    host === "tiktok.com" || host.endsWith(".tiktok.com");
-  const isShortLink =
-    host === "vt.tiktok.com" || host === "vm.tiktok.com";
-  const isVideoPath =
-    /^\/@[^/]+\/video\/\d+/.test(videoUrl.pathname) ||
-    /^\/t\/[A-Za-z0-9]+/.test(videoUrl.pathname) ||
-    /^\/embed\/v2\/\d+/.test(videoUrl.pathname);
-
   if (
     videoUrl.protocol !== "https:" ||
-    (!isTikTokHost && !isShortLink) ||
-    (!isVideoPath && !isShortLink)
+    !(host === "tiktok.com" || host.endsWith(".tiktok.com"))
   ) {
-    return res.status(400).json({
-      error: "Masukkan tautan video TikTok yang valid."
-    });
+    return res.status(400).json({ error: "Masukkan link TikTok HTTPS." });
   }
 
-  if (host === "vt.tiktok.com" || host === "vm.tiktok.com") {
-    const redirectController = new AbortController();
-    const redirectTimeout = setTimeout(
-      () => redirectController.abort(), 10000
-    );
-    try {
-      const redirectResponse = await fetch(videoUrl.href, {
-        redirect: "follow",
-        headers: { "User-Agent": "Mozilla/5.0" },
-        signal: redirectController.signal
-      });
-      const resolvedUrl = new URL(redirectResponse.url);
-      const resolvedHost = resolvedUrl.hostname.toLowerCase();
-      if (
-        resolvedUrl.protocol !== "https:" ||
-        !(resolvedHost === "tiktok.com" ||
-          resolvedHost.endsWith(".tiktok.com")) ||
-        !/^\/@[^/]+\/video\/\d+/.test(resolvedUrl.pathname)
-      ) {
-        return res.status(502).json({
-          error: "Tautan pendek tidak berhasil diarahkan ke halaman video TikTok."
-        });
-      }
-      videoUrl = resolvedUrl;
-    } catch {
-      return res.status(502).json({
-        error: "Tidak dapat membuka tautan pendek TikTok. Coba lagi."
-      });
-    } finally {
-      clearTimeout(redirectTimeout);
-    }
-  }
+  const { findPresetForWebsite } = require("./scrape-amfinder");
+  const result = await findPresetForWebsite(rawUrl);
+  const presets = Array.isArray(result.presets) ? result.presets : [];
+  const video = result.video || {};
+  const author = result.author || {};
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-
-  try {
-    const endpoint = "https://www.tiktok.com/oembed?url=" +
-      encodeURIComponent(videoUrl.href);
-    const response = await fetch(endpoint, {
-      headers: { Accept: "application/json" },
-      signal: controller.signal
-    });
-
-    if (!response.ok) {
-      return res.status(502).json({
-        error: "TikTok tidak menyediakan metadata video ini. Periksa apakah tautan dapat diakses."
-      });
-    }
-
-    const meta = await response.json();
-    const description = String(meta.title || "").trim().slice(0, 1000);
-    const author = String(meta.author_name || "").trim().slice(0, 200);
-
-    const videoIdMatch = videoUrl.pathname.match(/\/video\/(\d+)/);
-    const videoId = videoIdMatch ? videoIdMatch[1] : null;
-
-    if (!description && !author && !videoId) {
-      return res.status(502).json({
-        error: "Metadata video dan ID video tidak tersedia."
-      });
-    }
-    const links = [...description.matchAll(/https?:\/\/[^\s<>"']+/gi)]
-      .map(match => match[0].replace(/[),.!?]+$/, ""))
-      .filter(link => {
-        try {
-          const u = new URL(link);
-          return u.protocol === "https:" &&
-            (u.hostname === "alight.link" ||
-             u.hostname.endsWith(".alight.link") ||
-             u.hostname === "alightmotion.com" ||
-             u.hostname.endsWith(".alightmotion.com"));
-        } catch {
-          return false;
-        }
-      });
-
-    const publicLinks = await findPublicPresetLinks(videoUrl.href);
-
-    res.json({
-      ok: true,
-      title: description,
-      author,
-      thumbnail: typeof meta.thumbnail_url === "string" &&
-        meta.thumbnail_url.startsWith("https:")
-        ? meta.thumbnail_url : null,
-      videoId,
-      presetLinks: [...new Set([...links, ...publicLinks])],
-      message: (links.length || publicLinks.length)
-        ? "Tautan preset ditemukan pada informasi video."
-        : "Tautan preset belum ditemukan otomatis. Buka video TikTok asli dan periksa caption, komentar, atau profil pembuat."
-    });
-  } catch {
-    res.status(502).json({
-      error: "Tidak dapat mengambil metadata TikTok saat ini."
-    });
-  } finally {
-    clearTimeout(timeout);
-  }
+  res.json({
+    ok: true,
+    title: result.caption || result.name || "Preset TikTok",
+    author: (typeof result.author === "string" ? result.author : (author.nickname || author.uniqueId || author.name || "")),
+    thumbnail: result.thumbnail || video.cover || video.thumbnail || "",
+    videoId: result.videoId || video.id || "",
+    presetLinks: presets.map(item => item.url).filter(Boolean),
+    presets,
+    scanned: result.scanned || {},
+    message: presets.length
+      ? `${presets.length} preset ditemukan, termasuk dari komentar jika tersedia.`
+      : "Belum ditemukan preset pada video ini."
+  });
 }));
 
 app.use((err, _req, res, _next) => { console.error(err.message); const status = err instanceof multer.MulterError ? 400 : (err.status || 500); res.status(status).json({ error: err.message || "Terjadi kesalahan." }); });
