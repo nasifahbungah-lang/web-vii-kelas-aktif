@@ -36,6 +36,7 @@
       <a href="#pengaturan" data-section="pengaturan">Pengaturan</a>
     
       <a href="#game" data-section="game">Game</a>
+      <a href="#anime" data-section="anime">Anime</a>
     
       <a href="#preset-am" data-section="preset-am">Cari Preset TikTok</a>
 
@@ -172,6 +173,33 @@
         <button id="snake-start" type="button">Mulai / Ulangi</button>
         <p id="snake-status" aria-live="polite">Tekan Mulai untuk bermain.</p>
       </article>
+    </section>
+
+
+    <section id="anime" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Katalog Anime</h2>
+          <p>Cari anime dan jelajahi cerita favoritmu.</p>
+        </div>
+        <span class="live-chip">ANIME CATALOG</span>
+      </div>
+
+      <div class="panel anime-tools">
+        <input id="anime-search" type="search" placeholder="Cari judul anime..." aria-label="Cari anime">
+        <select id="anime-genre" aria-label="Filter genre">
+          <option value="all">Semua genre</option>
+          <option value="Adventure">Adventure</option>
+          <option value="Comedy">Comedy</option>
+          <option value="Fantasy">Fantasy</option>
+          <option value="Sports">Sports</option>
+          <option value="Slice of Life">Slice of Life</option>
+          <option value="Romance">Romance</option>
+        </select>
+      </div>
+
+      <div id="anime-catalog" class="anime-grid"></div>
+      <p class="hint">Tombol tontonan akan mengarah ke pencarian atau kanal resmi. Ketersediaan anime bergantung pada wilayah dan layanan.</p>
     </section>
 
     <section id="preset-am" class="section">
