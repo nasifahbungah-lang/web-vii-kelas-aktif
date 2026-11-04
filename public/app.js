@@ -1,3 +1,10 @@
+window.addEventListener("error", function(e) {
+  alert("JS ERROR: " + e.message + " | baris " + e.lineno);
+});
+window.addEventListener("unhandledrejection", function(e) {
+  alert("PROMISE ERROR: " + String(e.reason));
+});
+
 let data = null;
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
@@ -260,12 +267,22 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
     while(snake.some(p=>p.x===food.x&&p.y===food.y));
   }
   function draw(){
-    ctx.fillStyle="#090914";ctx.fillRect(0,0,300,300);
-    ctx.fillStyle="#fb7185";ctx.fillRect(food.x*cell,food.y*cell,cell-1,cell-1);
-    snake.forEach((p,i)=>{
-      ctx.fillStyle=i===0?"#c084fc":"#7c3aed";
-      ctx.fillRect(p.x*cell,p.y*cell,cell-1,cell-1);
-    });
+    if (!ctx) return;
+    ctx.fillStyle="#090914";
+    ctx.fillRect(0,0,300,300);
+
+    if (food && Number.isFinite(food.x) && Number.isFinite(food.y)) {
+      ctx.fillStyle="#fb7185";
+      ctx.fillRect(food.x*cell,food.y*cell,cell-1,cell-1);
+    }
+
+    if (Array.isArray(snake)) {
+      snake.forEach((p,i)=>{
+        if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
+        ctx.fillStyle=i===0?"#c084fc":"#7c3aed";
+        ctx.fillRect(p.x*cell,p.y*cell,cell-1,cell-1);
+      });
+    }
   }
   function start(){
     clearInterval(timer);
@@ -276,7 +293,7 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
     placeFood();draw();timer=setInterval(tick,150);
   }
   function tick(){
-    if(!alive)return;
+    if(!alive || !snake || !snake.length || !dir || !pending || !food)return;
     dir=pending;
     const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
     const eating=head.x===food.x&&head.y===food.y;
@@ -292,6 +309,7 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
     draw();
   }
   function turn(d){
+    if(!d || !dir)return;
     if(d.x!==-dir.x||d.y!==-dir.y)pending=d;
   }
   const dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
@@ -412,4 +430,177 @@ const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+secti
         "Tidak dapat menghubungi layanan TikTok. Periksa koneksi atau coba lagi nanti.";
     }
   });
+
+
+// ===== KATALOG ANIME BAWAAN =====
+const animeCatalogData = [
+  {
+    title: "Pokémon",
+    genre: "Adventure",
+    description: "Petualangan seorang pelatih Pokémon bersama teman-temannya.",
+    image: "https://cdn.myanimelist.net/images/anime/13/ além.jpg",
+    search: "Pokémon official anime"
+  },
+  {
+    title: "Haikyu!!",
+    genre: "Sports",
+    description: "Tim voli sekolah berjuang untuk berkembang dan meraih prestasi.",
+    image: "https://cdn.myanimelist.net/images/anime/7/76014.jpg",
+    search: "Haikyu official anime"
+  },
+  {
+    title: "Spy x Family",
+    genre: "Comedy",
+    description: "Keluarga unik menjalani kehidupan penuh rahasia dan kejadian lucu.",
+    image: "https://cdn.myanimelist.net/images/anime/1441/122795.jpg",
+    search: "Spy x Family official anime"
+  },
+  {
+    title: "Doraemon",
+    genre: "Comedy",
+    description: "Robot kucing dari masa depan membantu Nobita dengan alat ajaib.",
+    image: "https://cdn.myanimelist.net/images/anime/6/6817.jpg",
+    search: "Doraemon official anime"
+  },
+  {
+    title: "Dr. Stone",
+    genre: "Adventure",
+    description: "Senku membangun kembali peradaban dengan ilmu pengetahuan.",
+    image: "https://cdn.myanimelist.net/images/anime/1613/102576.jpg",
+    search: "Dr Stone official anime"
+  },
+  {
+    title: "K-On!",
+    genre: "Slice of Life",
+    description: "Kisah persahabatan para siswi yang membentuk klub musik.",
+    image: "https://cdn.myanimelist.net/images/anime/10/76120.jpg",
+    search: "K-On official anime"
+  },
+  {
+    title: "Kimi ni Todoke",
+    genre: "Romance",
+    description: "Kisah persahabatan dan hubungan yang tumbuh perlahan.",
+    image: "https://cdn.myanimelist.net/images/anime/序.jpg",
+    search: "Kimi ni Todoke official anime"
+  },
+  {
+    title: "The Angel Next Door Spoils Me Rotten",
+    genre: "Romance",
+    description: "Kisah dua tetangga yang saling membantu.",
+    image: "https://cdn.myanimelist.net/images/anime/1683/123884.jpg",
+    search: "The Angel Next Door Spoils Me Rotten official anime"
+  }
+
+  ,
+  {
+    title: "Horimiya",
+    genre: "Romance",
+    description: "Dua siswa dengan sisi kepribadian yang berbeda semakin dekat.",
+    image: "https://cdn.myanimelist.net/images/anime/ self.jpg",
+    search: "Horimiya official anime"
+  },
+  {
+    title: "Kubo Won't Let Me Be Invisible",
+    genre: "Romance",
+    description: "Seorang siswi selalu memperhatikan teman sekelasnya yang pendiam.",
+    image: "https://cdn.myanimelist.net/images/anime/167 然.jpg",
+    search: "Kubo Won't Let Me Be Invisible official anime"
+  },
+  {
+    title: "The Dangers in My Heart",
+    genre: "Romance",
+    description: "Hubungan dua siswa berkembang dari pertemuan yang tak terduga.",
+    image: "https://cdn.myanimelist.net/images/anime/1830/136046.jpg",
+    search: "The Dangers in My Heart official anime"
+  },
+  {
+    title: "My Love Story with Yamada-kun at Lv999",
+    genre: "Romance",
+    description: "Kisah cinta yang berawal dari dunia game online.",
+    image: "https://cdn.myanimelist.net/images/anime/1420/134021.jpg",
+    search: "My Love Story with Yamada-kun at Lv999 official anime"
+  },
+  {
+    title: "Lovely Complex",
+    genre: "Romance",
+    description: "Dua teman yang sering bertengkar mulai menyadari perasaan mereka.",
+    image: "https://cdn.myanimelist.net/images/anime/ set.jpg",
+    search: "Lovely Complex official anime"
+  },
+  {
+    title: "Tsuki ga Kirei",
+    genre: "Romance",
+    description: "Kisah cinta pertama yang sederhana dan menyentuh.",
+    image: "https://cdn.myanimelist.net/images/anime/12/85991.jpg",
+    search: "Tsuki ga Kirei official anime"
+  }
+
+];
+
+
+function renderAnimeCatalog() {
+  const grid = document.querySelector("#anime-catalog");
+  const searchBox = document.querySelector("#anime-search");
+  const genreBox = document.querySelector("#anime-genre");
+
+  if (!grid) return;
+
+  const query = (searchBox?.value || "").toLowerCase().trim();
+  const genre = genreBox?.value || "all";
+
+  const filtered = animeCatalogData.filter(anime =>
+    anime.title.toLowerCase().includes(query) &&
+    (genre === "all" || anime.genre === genre)
+  );
+
+  grid.style.display = "grid";
+  grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(220px, 1fr))";
+  grid.style.gap = "16px";
+
+  grid.innerHTML = filtered.map(anime => `
+    <article class="anime-card">
+      <img src="${anime.image}" alt="Poster" onerror="this.style.display='none'">
+      <div class="anime-card-body">
+        <span class="anime-genre">${anime.genre}</span>
+        <h3>${anime.title}</h3>
+        <p>${anime.description}</p>
+        <a class="btn btn-primary anime-watch"
+           href="https://www.youtube.com/results?search_query=${encodeURIComponent(anime.search)}"
+           target="_blank" rel="noopener noreferrer">Cari sumber resmi ↗</a>
+      </div>
+    </article>
+  `).join("") || '<p>Anime tidak ditemukan.</p>';
+}
+
+
+$("#anime-search")?.addEventListener("input", renderAnimeCatalog);
+$("#anime-genre")?.addEventListener("change", renderAnimeCatalog);
+renderAnimeCatalog();
+
 })();
+
+
+// DIAGNOSTIK SEMENTARA KATALOG ANIME
+window.addEventListener("error", function (event) {
+  const box = document.createElement("pre");
+  box.id = "anime-debug-error";
+  box.style.cssText = "display:block;background:#300;color:#fff;padding:12px;margin:12px;border:2px solid red;white-space:pre-wrap;overflow-wrap:anywhere;z-index:99999;position:relative;";
+  box.textContent = "ERROR JAVASCRIPT:\n" + (event.message || "Tidak diketahui") +
+    "\nFile: " + (event.filename || "") +
+    "\nBaris: " + (event.lineno || "");
+  document.body.appendChild(box);
+});
+
+window.addEventListener("unhandledrejection", function (event) {
+  const box = document.createElement("pre");
+  box.style.cssText = "display:block;background:#300;color:#fff;padding:12px;margin:12px;border:2px solid red;white-space:pre-wrap;overflow-wrap:anywhere;z-index:99999;position:relative;";
+  box.textContent = "PROMISE ERROR:\n" + String(event.reason);
+  document.body.appendChild(box);
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+  const grid = document.querySelector("#anime-catalog");
+  if (grid && !grid.innerHTML.trim()) {
+    grid.innerHTML = '<pre style="color:#ff7070;padding:12px">DIAGNOSTIK: elemen katalog ada, tetapi belum berisi kartu.</pre>';
+  }
+});
