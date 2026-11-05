@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alight Motion Premium - Website Kelas Aktif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-slate-800 rounded-2xl shadow-xl p-6 border border-slate-700">
+        <div class="text-center mb-6">
+            <h1 class="text-2xl font-bold text-purple-400">✨ Alight Motion Premium</h1>
+            <p class="text-sm text-slate-400 mt-1">Aktivasi akun Alight Motion gratis untuk Kelas Aktif!</p>
+        </div>
+
+        <!-- Step 1: Input Email -->
+        <div id="step-email" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-1">Email Alight Motion</label>
+                <input type="email" id="email" placeholder="nama@gmail.com" 
+                    class="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg focus:outline-none focus:border-purple-500 text-white">
+            </div>
+            <button onclick="sendLink()" id="btn-send"
+                class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 font-semibold rounded-lg transition">
+                Kirim Magic Link 🚀
+            </button>
+        </div>
+
+        <!-- Step 2: Verifikasi Magic Link -->
+        <div id="step-verify" class="space-y-4 hidden">
+            <div class="bg-purple-900/40 border border-purple-500/50 p-3 rounded-lg text-xs text-purple-200">
+                📧 Magic link dikirim ke <span id="target-email" class="font-bold underline"></span>. Cek Inbox/Spam email Anda!
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-1">Tempel Magic Link</label>
+                <input type="text" id="magicLink" placeholder="https://am.neonode.my.id/..." 
+                    class="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg focus:outline-none focus:border-purple-500 text-white text-sm">
+            </div>
+            <button onclick="verifyLink()" id="btn-verify"
+                class="w-full py-2.5 bg-green-600 hover:bg-green-700 font-semibold rounded-lg transition">
+                Verifikasi & Aktifkan 💎
+            </button>
+            <button onclick="resetForm()" class="w-full py-1 text-xs text-slate-400 hover:text-white">
+                Ganti Email / Kirim Ulang
+            </button>
+        </div>
+
+        <!-- Status & Hasil -->
+        <div id="status" class="hidden mt-4 text-center text-sm font-medium"></div>
+        <div id="result-info" class="hidden mt-4 bg-slate-900 p-3 rounded-lg text-xs space-y-1 text-slate-300 border border-slate-700"></div>
+    </div>
+
+    <script>
+        const API_URL = 'https://am.neonode.my.id/api';
+        let currentEmail = '';
+
+        async function sendLink() {
+            const email = document.getElementById('email').value.trim();
+            if (!email) return alert('Masukkan email terlebih dahulu!');
+
+            showStatus('⏳ Mengirim magic link...');
+            currentEmail = email;
+
+            try {
+                const response = await fetch(`${API_URL}/send-link`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    hideStatus();
+                    document.getElementById('target-email').innerText = email;
+                    document.getElementById('step-email').classList.add('hidden');
+                    document.getElementById('step-verify').classList.remove('hidden');
+                } else {
+                    showStatus('❌ ' + (data.message || 'Gagal mengirim link.'), 'red');
+                }
+            } catch (err) {
+                showStatus('❌ Terkendala CORS / Jaringan server.', 'red');
+            }
+        }
+
+        async function verifyLink() {
+            const magicLink =
+
