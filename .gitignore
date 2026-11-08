@@ -27,3 +27,6 @@ data/db.backup.json
 
 # Database lokal berisi data kelas
 /data/db.json
+
+# Local Netlify folder
+.netlify

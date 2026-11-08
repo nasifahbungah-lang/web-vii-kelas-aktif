@@ -38,6 +38,7 @@
       <a href="#game" data-section="game">Game</a>
       <a href="#anime" data-section="anime">Anime</a>
     
+      <a href="#pindl" data-section="pindl">Pinterest Downloader (PinDL)</a>
       <a href="#preset-am" data-section="preset-am">Cari Preset TikTok</a>
 
     </nav>
@@ -218,6 +219,18 @@
       <p id="tiktok-preset-status" aria-live="polite"></p>
     </section>
 
+
+    <section id="pindl" class="section">
+      <h2>Pinterest Downloader (PinDL)</h2>
+      <p>Masukkan tautan Pinterest untuk mengambil media yang boleh kamu unduh.</p>
+      <form id="pindl-form">
+        <label for="pindl-url">Tautan Pinterest</label>
+        <input id="pindl-url" type="url" placeholder="https://pin.it/..." required>
+        <button type="submit">Ambil Media</button>
+      </form>
+      <p id="pindl-status" role="status"></p>
+      <div id="pindl-result"></div>
+    </section>
   </main>
   <footer><span class="footer-mark">VIII</span><span id="footer-class">KELAS HEBAT</span><small>BUILT FOR THE CLASS · <span id="footer-year"></span></small></footer>
   <div id="toast" role="status" aria-live="polite"></div>

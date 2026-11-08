@@ -6,6 +6,21 @@
   node_bundler = "esbuild"
 
 [[redirects]]
+  from = "/api/oak"
+  to = "/.netlify/functions/oak"
+  status = 200
+
+[[redirects]]
+  from = "/api/oak/*"
+  to = "/.netlify/functions/oak"
+  status = 200
+
+[[redirects]]
+  from = "/api/pindl"
+  to = "/.netlify/functions/pindl"
+  status = 200
+
+[[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/server/api/:splat"
   status = 200

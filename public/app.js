@@ -652,3 +652,59 @@ document.addEventListener("DOMContentLoaded", function () {
     grid.innerHTML = '<pre style="color:#ff7070;padding:12px">DIAGNOSTIK: elemen katalog ada, tetapi belum berisi kartu.</pre>';
   }
 });
+
+// --- Pinterest Downloader (PinDL) ---
+(() => {
+  const form = document.getElementById("pindl-form");
+  const input = document.getElementById("pindl-url");
+  const status = document.getElementById("pindl-status");
+  const result = document.getElementById("pindl-result");
+
+  if (!form || form.dataset.pindlReady) return;
+  form.dataset.pindlReady = "true";
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const url = input.value.trim();
+    status.textContent = "Sedang mengambil media...";
+    result.replaceChildren();
+
+    try {
+      const response = await fetch("/api/pindl", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || data.success === false) {
+        throw new Error(data.message || data.error || "Gagal mengambil media.");
+      }
+
+      const mediaUrl = data.video || data.image;
+      if (!mediaUrl) throw new Error("Media tidak ditemukan pada tautan tersebut.");
+
+      const media = document.createElement(data.video ? "video" : "img");
+      media.src = mediaUrl;
+      media.controls = Boolean(data.video);
+      media.alt = "Media Pinterest";
+      media.style.maxWidth = "100%";
+      media.style.borderRadius = "12px";
+
+      const download = document.createElement("a");
+      download.href = mediaUrl;
+      download.textContent = "Buka / unduh media";
+      download.target = "_blank";
+      download.rel = "noopener noreferrer";
+      download.style.display = "block";
+      download.style.marginTop = "12px";
+
+      result.append(media, download);
+      status.textContent = "Media berhasil ditemukan.";
+    } catch (error) {
+      status.textContent = error.message || "Terjadi kesalahan.";
+    }
+  });
+})();
