@@ -708,3 +708,108 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 })();
+
+// --- TikTok Downloader ---
+(() => {
+  const form = document.getElementById("tiktok-dl-form");
+  const input = document.getElementById("tiktok-dl-url");
+  const status = document.getElementById("tiktok-dl-status");
+  const result = document.getElementById("tiktok-dl-result");
+
+  if (!form || form.dataset.tiktokReady) return;
+  form.dataset.tiktokReady = "true";
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    status.textContent = "Sedang mengambil media TikTok...";
+    result.replaceChildren();
+
+    try {
+      const response = await fetch("/api/tiktok", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: input.value.trim() })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || data.success !== true) {
+        throw new Error(data.message || "Media TikTok gagal ditemukan.");
+      }
+
+      const author = data.author || {};
+      const stats = data.stats || {};
+      const info = document.createElement("p");
+      info.textContent =
+        `@${author.unique_id || author.uniqueId || "-"} · ` +
+        `Tayangan ${Number(stats.play || 0).toLocaleString()} · ` +
+        `Suka ${Number(stats.like || 0).toLocaleString()}`;
+      result.appendChild(info);
+
+      const title = document.createElement("p");
+      title.textContent = data.title || "-";
+      result.appendChild(title);
+
+      const mediaItems = Array.isArray(data.images)
+        ? data.images
+        : data.images
+          ? [data.images]
+          : [];
+
+      if (mediaItems.length) {
+        mediaItems.forEach((url, index) => {
+          const image = document.createElement("img");
+          image.src = url;
+          image.alt = `Foto TikTok ${index + 1}`;
+          image.loading = "lazy";
+          image.style.maxWidth = "100%";
+          image.style.borderRadius = "12px";
+          image.style.display = "block";
+          image.style.marginTop = "12px";
+          result.appendChild(image);
+
+          const link = document.createElement("a");
+          link.href = url;
+          link.textContent = `Buka / unduh foto ${index + 1}`;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.style.display = "block";
+          result.appendChild(link);
+        });
+      } else if (data.video) {
+        const video = document.createElement("video");
+        video.src = data.video;
+        video.controls = true;
+        video.playsInline = true;
+        video.style.maxWidth = "100%";
+        video.style.borderRadius = "12px";
+        result.appendChild(video);
+
+        const link = document.createElement("a");
+        link.href = data.video;
+        link.textContent = "Buka / unduh video";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.style.display = "block";
+        link.style.marginTop = "12px";
+        result.appendChild(link);
+      } else {
+        throw new Error("Video atau foto tidak ditemukan.");
+      }
+
+      if (data.audio) {
+        const audio = document.createElement("audio");
+        audio.src = data.audio;
+        audio.controls = true;
+        audio.style.display = "block";
+        audio.style.marginTop = "12px";
+        result.appendChild(audio);
+      }
+
+      status.textContent = "Media berhasil ditemukan.";
+    } catch (error) {
+      status.textContent = error.message || "Terjadi kesalahan.";
+    }
+  });
+})();
