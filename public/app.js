@@ -57,6 +57,7 @@ $("#audio-player").addEventListener("ended",()=>{if(!$("#music-autoplay").checke
 async function deleteMusic(id){if(!confirm("Hapus lagu ini dari playlist?"))return;try{await api(`/api/music/${id}`,{method:"DELETE"});data.music=data.music.filter(m=>m.id!==id);renderMusic();toast("Lagu dihapus.");}catch(e){toast(e.message)}}
 
 
+
 // --- YouTube Search ---
 (() => {
   const form = $("#spotify-form");
@@ -91,10 +92,21 @@ async function deleteMusic(id){if(!confirm("Hapus lagu ini dari playlist?"))retu
         throw new Error(data.error || "Pencarian YouTube gagal.");
       }
 
+      if (!data.results.length) {
+        status.textContent = "Video tidak ditemukan.";
+        return;
+      }
+
       data.results.forEach((video) => {
+        const videoId = String(video.videoId || "").trim();
+        if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) return;
+
+        const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+
         const card = document.createElement("div");
         card.className = "track";
-        card.style.cssText = "display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0";
+        card.style.cssText =
+          "display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0";
 
         if (video.thumbnail) {
           const image = document.createElement("img");
@@ -117,35 +129,68 @@ async function deleteMusic(id){if(!confirm("Hapus lagu ini dari playlist?"))retu
           `${video.author || "YouTube"} · ${video.duration || "-"} · ` +
           `${Number(video.views || 0).toLocaleString("id-ID")} tayangan`;
         info.appendChild(details);
-
         card.appendChild(info);
 
         const play = document.createElement("button");
         play.type = "button";
+        play.className = "btn btn-primary";
         play.textContent = "▶ Putar";
+
         play.addEventListener("click", () => {
           player.replaceChildren();
 
           const frame = document.createElement("iframe");
-          frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.videoId)}`;
+          frame.src =
+            `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`;
           frame.title = video.title || "YouTube Player";
           frame.width = "100%";
-          frame.height = "220";
+          frame.height = "240";
           frame.style.cssText = "border:0;border-radius:12px";
-          frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+          frame.allow =
+            "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
           frame.allowFullscreen = true;
           frame.loading = "lazy";
+          frame.referrerPolicy = "strict-origin-when-cross-origin";
 
           player.appendChild(frame);
+
+          const fallback = document.createElement("p");
+          fallback.className = "hint";
+          fallback.textContent =
+            "Jika video tidak dapat diputar di sini, buka langsung di YouTube: ";
+
+          const link = document.createElement("a");
+          link.href = watchUrl;
+          link.textContent = "Buka di YouTube";
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+
+          fallback.appendChild(link);
+          player.appendChild(fallback);
+
           $("#now-playing").textContent = video.title || "YouTube";
-          status.textContent = "Video dipilih. Tekan Putar pada pemutar YouTube.";
+          status.textContent =
+            "Video dipilih. Jika pemutar tertanam tidak mendukung video ini, gunakan tautan YouTube.";
         });
 
         card.appendChild(play);
+
+        const openLink = document.createElement("a");
+        openLink.href = watchUrl;
+        openLink.textContent = "Buka di YouTube";
+        openLink.target = "_blank";
+        openLink.rel = "noopener noreferrer";
+        card.appendChild(openLink);
+
         results.appendChild(card);
       });
 
-      status.textContent = `${data.results.length} video ditemukan.`;
+      if (!results.children.length) {
+        status.textContent = "Hasil ditemukan, tetapi ID video tidak valid.";
+      } else {
+        status.textContent =
+          `${results.children.length} video ditemukan. Pilih Putar atau Buka di YouTube.`;
+      }
     } catch (error) {
       status.textContent = error.message || "Pencarian YouTube gagal.";
     }
