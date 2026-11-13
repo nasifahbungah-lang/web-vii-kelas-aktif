@@ -1,147 +1,119 @@
-const axios = require("axios");
+const json = (data, status = 200) =>
+  Response.json(data, {
+    status,
+    headers: {
+      "Access-Control-Allow-Origin": "https://website-resmi-kelas-8.netlify.app",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type"
+    }
+  });
 
-const API_URL = "https://api.socialkit.dev/tiktok/download";
+export default async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "Access-Control-Allow-Origin": "https://website-resmi-kelas-8.netlify.app",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type"
+      }
+    });
+  }
 
-function validTikTokUrl(value) {
+  if (req.method !== "POST") {
+    return json({ success: false, error: "Gunakan metode POST." }, 405);
+  }
+
   try {
-    const url = new URL(value);
+    const body = await req.json();
+    const match = String(body.url || "").match(/https?:\/\/[^\s]+/i);
+
+    if (!match) {
+      return json({ success: false, error: "Tautan tidak valid." }, 400);
+    }
+
+    const url = new URL(match[0].replace(/[),.]+$/, ""));
     const host = url.hostname.toLowerCase();
 
-    return (
-      url.protocol === "https:" &&
-      (
-        host === "tiktok.com" ||
-        host.endsWith(".tiktok.com") ||
-        host === "tt.site"
-      )
-    );
-  } catch {
-    return false;
-  }
-}
-
-exports.handler = async (event) => {
-  const headersOut = {
-    "Content-Type": "application/json",
-    "Cache-Control": "no-store"
-  };
-
-  if (event.httpMethod !== "POST") {
-    return {
-      statusCode: 405,
-      headers: headersOut,
-      body: JSON.stringify({
-        success: false,
-        message: "Method not allowed"
-      })
-    };
-  }
-
-  try {
-    const body = JSON.parse(event.body || "{}");
-    const url = String(body.url || "").trim();
-    const apiKey = process.env.SOCIALKIT_API_KEY;
-
-    if (!apiKey) {
-      return {
-        statusCode: 500,
-        headers: headersOut,
-        body: JSON.stringify({
-          success: false,
-          message: "SOCIALKIT_API_KEY belum diatur di Netlify."
-        })
-      };
+    if (
+      url.protocol !== "https:" ||
+      !(host === "tiktok.com" || host.endsWith(".tiktok.com"))
+    ) {
+      return json({ success: false, error: "Tautan harus berasal dari TikTok." }, 400);
     }
 
-    if (!validTikTokUrl(url)) {
-      return {
-        statusCode: 400,
-        headers: headersOut,
-        body: JSON.stringify({
-          success: false,
-          message: "Masukkan tautan HTTPS TikTok yang valid."
-        })
-      };
-    }
+    const providers = [
+      `https://www.tikwm.com/api/?url=${encodeURIComponent(url.href)}&hd=1`,
+      `https://api.siputzx.my.id/api/d/tiktok?url=${encodeURIComponent(url.href)}`
+    ];
 
-    const response = await axios.post(
-      API_URL,
-      {
-        url,
-        format: "mp4",
-        quality: "720p"
-      },
-      {
-        timeout: 30000,
-        headers: {
-          "Content-Type": "application/json",
-          "x-access-key": apiKey
+    let data = null;
+
+    for (const endpoint of providers) {
+      try {
+        const response = await fetch(endpoint, {
+          signal: AbortSignal.timeout(15000),
+          headers: { "User-Agent": "Mozilla/5.0" }
+        });
+
+        if (!response.ok) continue;
+
+        const result = await response.json();
+        const candidate = result?.data || result?.result || result;
+
+        if (candidate && (
+          candidate.play || candidate.video ||
+          candidate.no_watermark || candidate.images
+        )) {
+          data = candidate;
+          break;
         }
+      } catch (error) {
+        console.log("Provider gagal:", error.message);
       }
-    );
-
-    const data = response.data?.data;
-    const downloadUrl =
-      data?.downloadUrl ||
-      data?.download_url ||
-      data?.url ||
-      "";
-
-    if (!response.data?.success || !downloadUrl) {
-      return {
-        statusCode: 502,
-        headers: headersOut,
-        body: JSON.stringify({
-          success: false,
-          message:
-            response.data?.message ||
-            "SocialKit tidak memberikan tautan unduhan."
-        })
-      };
     }
 
-    return {
-      statusCode: 200,
-      headers: headersOut,
-      body: JSON.stringify({
-        success: true,
-        type: "video",
-        title: data.title || "Video TikTok",
-        author: data.author || {},
-        stats: {
-          play: 0,
-          like: 0,
-          comment: 0,
-          share: 0
-        },
-        images: [],
-        video: downloadUrl,
-        audio: "",
-        quality: data.quality || "720p",
-        fileSize: data.fileSize || null,
-        fileSizeMB: data.fileSizeMB || null,
-        expiresIn: data.expiresIn || "sekitar 1 jam"
-      })
-    };
-  } catch (error) {
-    const message =
-      error.response?.data?.message ||
-      error.response?.data?.error ||
-      "Gagal memproses tautan. Periksa API key atau kredit SocialKit.";
-
-    console.error(
-      "SocialKit TikTok error:",
-      error.response?.status || error.message,
-      message
-    );
-
-    return {
-      statusCode: error.response?.status || 502,
-      headers: headersOut,
-      body: JSON.stringify({
+    if (!data) {
+      return json({
         success: false,
-        message
-      })
-    };
+        error: "Media tidak ditemukan atau penyedia sedang bermasalah."
+      }, 502);
+    }
+
+    const rawImages =
+      data.images || data.image || data.photo || data.images_url || [];
+
+    const images = Array.isArray(rawImages)
+      ? rawImages
+      : rawImages ? [rawImages] : [];
+
+    const author = data.author || {};
+
+    return json({
+      success: true,
+      type: images.length ? "photo" : "video",
+      title: data.title || data.desc || "-",
+      author: {
+        nickname: author.nickname || author.name || "-",
+        username: author.unique_id || author.uniqueId || "-"
+      },
+      stats: {
+        play: data.play_count || data.stats?.playCount || 0,
+        like: data.digg_count || data.like_count || 0,
+        comment: data.comment_count || 0,
+        share: data.share_count || 0
+      },
+      video: data.play || data.video || data.no_watermark ||
+        data.play_url || data.video_url || null,
+      images,
+      audio: data.music || data.audio || data.music_url ||
+        data.music_info?.url || null
+    });
+  } catch (error) {
+    console.error(error);
+    return json({
+      success: false,
+      error: "Terjadi kesalahan saat memproses tautan."
+    }, 500);
   }
 };
