@@ -141,7 +141,7 @@ async function deleteMusic(id){if(!confirm("Hapus lagu ini dari playlist?"))retu
 
           const frame = document.createElement("iframe");
           frame.src =
-            `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`;
+            `https://www.youtube.com/embed/${videoId}?rel=0`;
           frame.title = video.title || "YouTube Player";
           frame.width = "100%";
           frame.height = "240";
