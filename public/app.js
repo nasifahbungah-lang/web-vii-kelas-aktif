@@ -55,6 +55,69 @@ function renderMusic(){$("#music-list").innerHTML=data.music.map(m=>`<div class=
 function playMusic(id){const m=data.music.find(x=>x.id===id);if(!m)return;const player=$("#audio-player");player.src=m.url;player.dataset.trackId=String(id);$("#now-playing").textContent=m.title;player.play().catch(()=>toast("Tekan tombol play pada pemutar audio."));}
 $("#audio-player").addEventListener("ended",()=>{if(!$("#music-autoplay").checked||!data?.music?.length)return;const current=Number($("#audio-player").dataset.trackId);const index=data.music.findIndex(m=>m.id===current);const next=data.music[(index+1)%data.music.length];if(next)playMusic(next.id);});
 async function deleteMusic(id){if(!confirm("Hapus lagu ini dari playlist?"))return;try{await api(`/api/music/${id}`,{method:"DELETE"});data.music=data.music.filter(m=>m.id!==id);renderMusic();toast("Lagu dihapus.");}catch(e){toast(e.message)}}
+
+// --- Spotify Play ---
+(() => {
+  const form = $("#spotify-form");
+  const input = $("#spotify-query");
+  const status = $("#spotify-status");
+  const results = $("#spotify-results");
+  const player = $("#spotify-player");
+
+  if (!form || form.dataset.ready) return;
+  form.dataset.ready = "true";
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const query = input.value.trim();
+    if (!query) return;
+
+    status.textContent = "Sedang mencari lagu...";
+    results.replaceChildren();
+    player.replaceChildren();
+
+    try {
+      const response = await fetch("/api/spotify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || result.success !== true || !result.track?.embed) {
+        throw new Error(result.error || "Lagu Spotify tidak ditemukan.");
+      }
+
+      const track = result.track;
+
+      const link = document.createElement("a");
+      link.href = track.url;
+      link.textContent = "Buka lagu di Spotify";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      results.appendChild(link);
+
+      const frame = document.createElement("iframe");
+      frame.src = track.embed;
+      frame.title = "Spotify Player";
+      frame.width = "100%";
+      frame.height = "152";
+      frame.style.border = "0";
+      frame.style.borderRadius = "12px";
+      frame.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+      frame.loading = "lazy";
+      player.appendChild(frame);
+
+      status.textContent = "Lagu ditemukan. Tekan Putar pada pemutar Spotify.";
+      $("#now-playing").textContent = "Spotify: " + track.id;
+    } catch (error) {
+      status.textContent = error.message || "Pencarian Spotify gagal.";
+    }
+  });
+})();
+
 $("#settings-form").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/settings",jsonOpts("PUT",{className:$("#setting-class").value,teacher:$("#setting-teacher").value}));await refresh();toast("Pengaturan tersimpan.");}catch(err){toast(err.message)}});
 const section=location.hash.slice(1);refresh().then(()=>{if(section&&$("#"+section))showSection(section);});
 
