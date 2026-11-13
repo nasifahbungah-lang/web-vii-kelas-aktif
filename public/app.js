@@ -735,7 +735,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const data = await response.json();
 
       if (!response.ok || data.success !== true) {
-        throw new Error(data.message || "Media TikTok gagal ditemukan.");
+        throw new Error(data.error || data.message || "Media TikTok gagal ditemukan.");
       }
 
       const author = data.author || {};
