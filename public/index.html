@@ -125,15 +125,15 @@
       <div class="panel player-panel"><div class="vinyl"><span>♫</span></div><div class="player-info"><span class="kicker">NOW SELECTED</span><h3 id="now-playing">Pilih lagu untuk mulai</h3><p>NEONCLASS AUDIO PLAYER</p></div><audio id="audio-player" controls preload="metadata"></audio><label class="autoplay-control"><input id="music-autoplay" type="checkbox"> Putar lagu berikutnya otomatis</label><p class="hint autoplay-hint">Browser biasanya memerlukan satu kali tekan tombol Putar terlebih dahulu. Setelah itu, lagu berikutnya dapat diputar otomatis.</p></div>
       <form id="music-form" class="panel form-grid"><label>Nama lagu<input name="title" placeholder="Judul lagu"></label><label>File audio · maks. 15 MB<input name="file" type="file" accept="audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/aac,audio/x-wav" required></label><button class="btn btn-primary" type="submit">＋ Unggah musik</button></form><div id="music-list" class="playlist"></div>
       <div class="panel" id="spotify-panel" style="margin-top:18px;padding:18px">
-        <span class="kicker">SPOTIFY PLAYER</span>
-        <h3>Spotify Play</h3>
+        <span class="kicker">YOUTUBE SEARCH</span>
+        <h3>YouTube Search</h3>
         <form id="spotify-form" class="form-grid">
-          <label>Judul lagu atau tautan Spotify
-            <input id="spotify-query" type="text" placeholder="Contoh: Swim - Chase Atlantic" required>
+          <label>Cari judul lagu atau nama penyanyi
+            <input id="spotify-query" type="text" placeholder="Contoh: Numb - Linkin Park" required>
           </label>
           <button class="btn btn-primary" type="submit">Cari lagu</button>
         </form>
-        <p id="spotify-status" class="hint">Cari lagu atau tempel tautan Spotify.</p>
+        <p id="spotify-status" class="hint">Cari lagu atau video YouTube favoritmu.</p>
         <div id="spotify-results"></div>
         <div id="spotify-player" style="margin-top:14px"></div>
       </div>

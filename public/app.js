@@ -56,7 +56,8 @@ function playMusic(id){const m=data.music.find(x=>x.id===id);if(!m)return;const 
 $("#audio-player").addEventListener("ended",()=>{if(!$("#music-autoplay").checked||!data?.music?.length)return;const current=Number($("#audio-player").dataset.trackId);const index=data.music.findIndex(m=>m.id===current);const next=data.music[(index+1)%data.music.length];if(next)playMusic(next.id);});
 async function deleteMusic(id){if(!confirm("Hapus lagu ini dari playlist?"))return;try{await api(`/api/music/${id}`,{method:"DELETE"});data.music=data.music.filter(m=>m.id!==id);renderMusic();toast("Lagu dihapus.");}catch(e){toast(e.message)}}
 
-// --- Spotify Play ---
+
+// --- YouTube Search ---
 (() => {
   const form = $("#spotify-form");
   const input = $("#spotify-query");
@@ -64,8 +65,8 @@ async function deleteMusic(id){if(!confirm("Hapus lagu ini dari playlist?"))retu
   const results = $("#spotify-results");
   const player = $("#spotify-player");
 
-  if (!form || form.dataset.ready) return;
-  form.dataset.ready = "true";
+  if (!form || form.dataset.youtubeReady) return;
+  form.dataset.youtubeReady = "true";
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -73,7 +74,7 @@ async function deleteMusic(id){if(!confirm("Hapus lagu ini dari playlist?"))retu
     const query = input.value.trim();
     if (!query) return;
 
-    status.textContent = "Sedang mencari lagu...";
+    status.textContent = "Sedang mencari video YouTube...";
     results.replaceChildren();
     player.replaceChildren();
 
@@ -84,36 +85,69 @@ async function deleteMusic(id){if(!confirm("Hapus lagu ini dari playlist?"))retu
         body: JSON.stringify({ query })
       });
 
-      const result = await response.json();
+      const data = await response.json();
 
-      if (!response.ok || result.success !== true || !result.track?.embed) {
-        throw new Error(result.error || "Lagu Spotify tidak ditemukan.");
+      if (!response.ok || data.success !== true || !Array.isArray(data.results)) {
+        throw new Error(data.error || "Pencarian YouTube gagal.");
       }
 
-      const track = result.track;
+      data.results.forEach((video) => {
+        const card = document.createElement("div");
+        card.className = "track";
+        card.style.cssText = "display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0";
 
-      const link = document.createElement("a");
-      link.href = track.url;
-      link.textContent = "Buka lagu di Spotify";
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      results.appendChild(link);
+        if (video.thumbnail) {
+          const image = document.createElement("img");
+          image.src = video.thumbnail;
+          image.alt = video.title || "Thumbnail YouTube";
+          image.loading = "lazy";
+          image.style.cssText = "width:110px;border-radius:10px";
+          card.appendChild(image);
+        }
 
-      const frame = document.createElement("iframe");
-      frame.src = track.embed;
-      frame.title = "Spotify Player";
-      frame.width = "100%";
-      frame.height = "152";
-      frame.style.border = "0";
-      frame.style.borderRadius = "12px";
-      frame.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-      frame.loading = "lazy";
-      player.appendChild(frame);
+        const info = document.createElement("div");
+        info.style.cssText = "flex:1;min-width:150px";
 
-      status.textContent = "Lagu ditemukan. Tekan Putar pada pemutar Spotify.";
-      $("#now-playing").textContent = "Spotify: " + track.id;
+        const title = document.createElement("b");
+        title.textContent = video.title || "Tanpa judul";
+        info.appendChild(title);
+
+        const details = document.createElement("p");
+        details.textContent =
+          `${video.author || "YouTube"} · ${video.duration || "-"} · ` +
+          `${Number(video.views || 0).toLocaleString("id-ID")} tayangan`;
+        info.appendChild(details);
+
+        card.appendChild(info);
+
+        const play = document.createElement("button");
+        play.type = "button";
+        play.textContent = "▶ Putar";
+        play.addEventListener("click", () => {
+          player.replaceChildren();
+
+          const frame = document.createElement("iframe");
+          frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.videoId)}`;
+          frame.title = video.title || "YouTube Player";
+          frame.width = "100%";
+          frame.height = "220";
+          frame.style.cssText = "border:0;border-radius:12px";
+          frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+          frame.allowFullscreen = true;
+          frame.loading = "lazy";
+
+          player.appendChild(frame);
+          $("#now-playing").textContent = video.title || "YouTube";
+          status.textContent = "Video dipilih. Tekan Putar pada pemutar YouTube.";
+        });
+
+        card.appendChild(play);
+        results.appendChild(card);
+      });
+
+      status.textContent = `${data.results.length} video ditemukan.`;
     } catch (error) {
-      status.textContent = error.message || "Pencarian Spotify gagal.";
+      status.textContent = error.message || "Pencarian YouTube gagal.";
     }
   });
 })();

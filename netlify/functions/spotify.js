@@ -1,11 +1,13 @@
-export default async (req) => {
-  const headers = {
-    "Content-Type": "application/json",
-    "Access-Control-Allow-Origin": "https://website-resmi-kelas-8.netlify.app",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type"
-  };
+import yts from "yt-search";
 
+const headers = {
+  "Content-Type": "application/json",
+  "Access-Control-Allow-Origin": "https://website-resmi-kelas-8.netlify.app",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type"
+};
+
+export default async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers });
   }
@@ -23,47 +25,40 @@ export default async (req) => {
 
     if (!query) {
       return Response.json(
-        { success: false, error: "Masukkan judul lagu atau tautan Spotify." },
+        { success: false, error: "Masukkan judul lagu atau kata pencarian." },
         { status: 400, headers }
       );
     }
 
-    let link = query;
+    const results = await yts(query);
+    const videos = results.all
+      .filter(item => item.type === "video" && item.videoId)
+      .slice(0, 8)
+      .map(item => ({
+        videoId: item.videoId,
+        url: item.url,
+        title: item.title,
+        description: item.description || "",
+        thumbnail: item.thumbnail || item.image || "",
+        duration: item.timestamp || "",
+        seconds: item.seconds || 0,
+        views: item.views || 0,
+        author: item.author?.name || "YouTube"
+      }));
 
-    if (!/^https?:\/\/open\.spotify\.com\/track\/[a-zA-Z0-9]+/i.test(query)) {
-      const searchURL = new URL("https://api.zenzxz.my.id/search/spotify");
-      searchURL.searchParams.set("q", query);
-
-      const searchResponse = await fetch(searchURL);
-      if (!searchResponse.ok) throw new Error("Layanan pencarian Spotify sedang bermasalah.");
-
-      const search = await searchResponse.json();
-      const first = search?.result?.results?.[0];
-
-      if (!search.status || !first?.id) {
-        throw new Error("Lagu tidak ditemukan.");
-      }
-
-      link = `https://open.spotify.com/track/${first.id}`;
+    if (!videos.length) {
+      throw new Error("Video tidak ditemukan.");
     }
-
-    const trackId = link.match(/\/track\/([a-zA-Z0-9]+)/)?.[1];
-
-    if (!trackId) throw new Error("Tautan Spotify tidak valid.");
 
     return Response.json({
       success: true,
-      track: {
-        id: trackId,
-        url: `https://open.spotify.com/track/${trackId}`,
-        embed: `https://open.spotify.com/embed/track/${trackId}`
-      }
+      results: videos
     }, { headers });
 
   } catch (error) {
     return Response.json({
       success: false,
-      error: error.message || "Pencarian Spotify gagal."
+      error: error.message || "Pencarian YouTube gagal."
     }, { status: 500, headers });
   }
 };
