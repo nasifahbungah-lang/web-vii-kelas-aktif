@@ -72,6 +72,7 @@
           <span class="kicker">PLAYLIST</span>
           <h2>${esc(p.name)}</h2>
           <p class="hint">${p.songs.length} lagu</p>
+          <button class="btn btn-primary" data-create-poster="${p.id}" type="button">✦ Buat Poster</button>
         </div>
       </div>
       <div style="margin-top:18px">
