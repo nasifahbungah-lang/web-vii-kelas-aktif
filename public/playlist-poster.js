@@ -44,6 +44,11 @@
         Poster menggunakan maksimal 4 lagu pertama.
       </p>
       <input id="poster-photo" type="file" accept="image/*">
+      <label for="poster-blur" style="display:block;margin:14px 0 4px;color:#ddd">
+        Blur Background: <span id="poster-blur-value">32</span>
+      </label>
+      <input id="poster-blur" type="range" min="0" max="60" value="32" style="width:100%">
+
       <div>
         <button class="poster-primary" id="poster-process">Hapus Background & Buat Poster</button>
         <button class="poster-secondary" id="poster-save">Simpan PNG</button>
@@ -88,62 +93,51 @@
     );
   }
 
+
   async function drawPoster() {
     if (!cutoutImage || !currentPlaylist) return;
 
     const canvas = $("#poster-canvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
+    const blur = Number($("#poster-blur")?.value || 32);
 
     ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#11131b";
+    ctx.fillRect(0, 0, W, H);
 
-    // Foto asli sebagai background blur.
+    // Foto asli memenuhi seluruh background.
     if (originalImage) {
       ctx.save();
-      ctx.filter = "blur(32px)";
-      ctx.globalAlpha = 0.85;
-
-      const scale = Math.max(
-        W / originalImage.width,
-        H / originalImage.height
-      );
-      const bw = originalImage.width * scale * 1.15;
-      const bh = originalImage.height * scale * 1.15;
-
+      ctx.filter = `blur(${blur}px)`;
+      ctx.globalAlpha = 0.9;
+      const scale = Math.max(W / originalImage.width, H / originalImage.height);
+      const bw = originalImage.width * scale * 1.2;
+      const bh = originalImage.height * scale * 1.2;
       ctx.drawImage(originalImage, (W-bw)/2, (H-bh)/2, bw, bh);
       ctx.restore();
     }
 
-    // Overlay gelap.
-    const overlay = ctx.createLinearGradient(0, 0, W, H);
-    overlay.addColorStop(0, "rgba(20,25,40,0.25)");
-    overlay.addColorStop(1, "rgba(5,8,18,0.65)");
-    ctx.fillStyle = overlay;
+    const shade = ctx.createLinearGradient(0, 0, 0, H);
+    shade.addColorStop(0, "rgba(5,8,18,.48)");
+    shade.addColorStop(.5, "rgba(5,8,18,.25)");
+    shade.addColorStop(1, "rgba(5,8,18,.72)");
+    ctx.fillStyle = shade;
     ctx.fillRect(0, 0, W, H);
 
-    const glow = (x, y, radius, color) => {
-      const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
-      g.addColorStop(0, color);
-      g.addColorStop(1, "transparent");
-      ctx.fillStyle = g;
-      ctx.fillRect(x-radius, y-radius, radius*2, radius*2);
-    };
-
-    glow(540, 760, 700, "rgba(255,220,235,.34)");
-    glow(540, 1500, 650, "rgba(90,120,180,.25)");
-
+    // Kartu musik di empat sudut.
     const songs = (currentPlaylist.songs || []).slice(0, 4);
     const positions = [
-      {x:55, y:230, angle:-.09},
-      {x:625, y:230, angle:.09},
-      {x:55, y:1240, angle:.08},
-      {x:625, y:1240, angle:-.08}
+      {x:35, y:230, angle:-.035},
+      {x:745, y:230, angle:.035},
+      {x:35, y:1260, angle:.035},
+      {x:745, y:1260, angle:-.035}
     ];
 
     for (let i = 0; i < songs.length; i++) {
       const song = songs[i];
       const pos = positions[i];
-      const x = pos.x, y = pos.y, w = 400, h = 440;
+      const x = pos.x, y = pos.y, w = 300, h = 410;
 
       ctx.save();
       ctx.translate(x+w/2, y+h/2);
@@ -151,107 +145,82 @@
       ctx.translate(-w/2, -h/2);
 
       ctx.shadowColor = "rgba(0,0,0,.55)";
-      ctx.shadowBlur = 35;
-      ctx.shadowOffsetY = 18;
-      rounded(ctx, 0, 0, w, h, 34);
-      ctx.fillStyle = "rgba(35,38,47,.88)";
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 14;
+      rounded(ctx, 0, 0, w, h, 28);
+      ctx.fillStyle = "rgba(22,25,34,.94)";
       ctx.fill();
-
       ctx.shadowColor = "transparent";
-      ctx.save();
-      rounded(ctx, 20, 20, 360, 250, 22);
-      ctx.clip();
 
+      ctx.save();
+      rounded(ctx, 15, 15, 270, 190, 18);
+      ctx.clip();
       try {
         const thumb = await loadImage(song.thumbnail, true);
-        cover(ctx, thumb, 20, 20, 360, 250);
+        cover(ctx, thumb, 15, 15, 270, 190);
       } catch {
-        ctx.fillStyle = "#555";
-        ctx.fillRect(20, 20, 360, 250);
+        ctx.fillStyle = "#414653";
+        ctx.fillRect(15, 15, 270, 190);
       }
       ctx.restore();
 
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 21px Arial";
+      ctx.fillText(String(song.title || "Untitled").slice(0, 23), 18, 245);
+
+      ctx.fillStyle = "#c4c7d0";
+      ctx.font = "17px Arial";
+      ctx.fillText(String(song.author || "Unknown Artist").slice(0, 25), 18, 275);
+
+      ctx.fillStyle = "rgba(255,255,255,.25)";
+      rounded(ctx, 18, 302, 264, 5, 3);
+      ctx.fill();
+
+      ctx.fillStyle = "#fff";
+      rounded(ctx, 18, 302, 105, 5, 3);
+      ctx.fill();
+
+      ctx.font = "14px Arial";
+      ctx.fillStyle = "#c5c8d0";
+      ctx.fillText("0:42", 18, 330);
+      ctx.textAlign = "right";
+      ctx.fillText(song.duration || "3:45", 282, 330);
+
+      ctx.textAlign = "center";
       ctx.fillStyle = "#fff";
       ctx.font = "bold 27px Arial";
-      ctx.fillText("♫  PLAYLIST", 25, 315);
-
-      ctx.font = "bold 25px Arial";
-      const title = String(song.title || "Untitled").slice(0, 25);
-      ctx.fillText(title, 25, 355);
-
-      ctx.font = "21px Arial";
-      ctx.fillStyle = "#d0d0d0";
-      ctx.fillText(String(song.author || "YouTube").slice(0, 28), 25, 385);
-
-      ctx.strokeStyle = "#ddd";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(25, 405);
-      ctx.lineTo(375, 405);
-      ctx.stroke();
-
-      ctx.font = "bold 28px Arial";
-      ctx.fillStyle = "#fff";
-      ctx.fillText("◀◀       ▶       ▶▶", 78, 435);
-
+      ctx.fillText("◀◀     ▶     ▶▶", 150, 380);
       ctx.restore();
     }
 
-    // Lapisan foto transparan yang lebih besar di belakang foto utama.
-    const maxW = 790, maxH = 1510;
+    // Foto utama tajam, proporsional, dan tidak dipotong.
+    const maxW = 760, maxH = 1660;
     const scale = Math.min(maxW/cutoutImage.width, maxH/cutoutImage.height);
     const pw = cutoutImage.width * scale;
     const ph = cutoutImage.height * scale;
     const px = (W-pw)/2;
-    const py = (H-ph)/2 + 20;
+    const py = (H-ph)/2;
 
     ctx.save();
-    ctx.globalAlpha = .38;
-    ctx.shadowColor = "#fff";
-    ctx.shadowBlur = 65;
-    ctx.drawImage(cutoutImage, px-12, py-12, pw+24, ph+24);
-    ctx.restore();
-
-    // Foto utama berada paling depan.
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,.35)";
-    ctx.shadowBlur = 28;
+    ctx.shadowColor = "rgba(0,0,0,.38)";
+    ctx.shadowBlur = 24;
     ctx.drawImage(cutoutImage, px, py, pw, ph);
     ctx.restore();
 
-    // Kilauan dekoratif.
-    function sparkle(x, y, size) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.strokeStyle = "rgba(255,255,255,.9)";
-      ctx.lineWidth = 3;
-      ctx.shadowColor = "#fff";
-      ctx.shadowBlur = 18;
-      ctx.beginPath();
-      ctx.moveTo(-size, 0);
-      ctx.lineTo(size, 0);
-      ctx.moveTo(0, -size);
-      ctx.lineTo(0, size);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    [[75,190,24],[1000,190,20],[85,1170,22],[990,1150,24],
-     [180,1660,15],[900,1680,18]].forEach(p => sparkle(...p));
-
-    const footer = "MUSIC COLLECTION";
     ctx.textAlign = "center";
     ctx.fillStyle = "#fff";
-    ctx.font = "bold 42px Arial";
     ctx.shadowColor = "#000";
-    ctx.shadowBlur = 15;
-    ctx.fillText(footer, 540, 1850);
+    ctx.shadowBlur = 12;
+    ctx.font = "bold 34px Arial";
+    ctx.fillText("MUSIC COLLECTION", 540, 1840);
     ctx.shadowBlur = 0;
     ctx.font = "22px Arial";
-    ctx.fillStyle = "#ddd";
-    ctx.fillText(currentPlaylist.name || "My Playlist", 540, 1890);
+    ctx.fillStyle = "#eee";
+    ctx.fillText(currentPlaylist.name || "My Playlist", 540, 1880);
     ctx.textAlign = "left";
   }
+
 
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-create-poster]");
