@@ -27,7 +27,7 @@
 
 [[redirects]]
   from = "/api/spotify"
-  to = "/.netlify/functions/spotify"
+  to = "/.netlify/functions/server/api/spotify"
   status = 200
 
 [[redirects]]
