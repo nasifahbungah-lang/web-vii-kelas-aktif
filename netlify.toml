@@ -25,7 +25,6 @@
   to = "/.netlify/functions/tiktok"
   status = 200
 
-
 [[redirects]]
   from = "/api/spotify"
   to = "/.netlify/functions/spotify"

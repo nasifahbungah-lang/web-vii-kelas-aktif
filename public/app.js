@@ -175,6 +175,19 @@ async function deleteMusic(id){if(!confirm("Hapus lagu ini dari playlist?"))retu
 
         card.appendChild(play);
 
+        const add = document.createElement("button");
+        add.type = "button";
+        add.className = "btn btn-ghost";
+        add.textContent = "＋ Tambahkan ke Playlist";
+        add.dataset.addYoutube = JSON.stringify({
+          videoId,
+          title: video.title || "Tanpa judul",
+          author: video.author || "YouTube",
+          thumbnail: video.thumbnail || "",
+          duration: video.duration || ""
+        });
+        card.appendChild(add);
+
         const openLink = document.createElement("a");
         openLink.href = watchUrl;
         openLink.textContent = "Buka di YouTube";

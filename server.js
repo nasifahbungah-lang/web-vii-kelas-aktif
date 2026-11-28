@@ -113,7 +113,7 @@ async function saveDB(db) {
 
 app.disable("x-powered-by");
 app.use(helmet({ contentSecurityPolicy: { directives: {
-  defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+  defaultSrc: ["'self'"], scriptSrc: ["'self'", "'wasm-unsafe-eval'"], styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
   fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"], imgSrc: ["'self'", "data:", "https:"],
   mediaSrc: ["'self'", "blob:", "https:"], connectSrc: ["'self'", "https:"], objectSrc: ["'none'"], frameAncestors: ["'none'"], upgradeInsecureRequests: null
 } }, crossOriginEmbedderPolicy: false }));

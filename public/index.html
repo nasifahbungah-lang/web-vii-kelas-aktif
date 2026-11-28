@@ -8,6 +8,8 @@
   <title>VIII KELAS AKTIF // Portal Kelas</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
+  <script src="/music-playlists.js" defer></script>
+  <script src="/vendor/ffmpeg/ffmpeg.js" defer></script>
 </head>
 <body>
 
@@ -121,24 +123,64 @@
     </section>
 
     <section id="musik" class="section">
-      <div class="section-head"><div><span class="kicker">AUDIO SYSTEM / 08</span><h2>Class <span class="accent">playlist</span></h2><p>Putar musik untuk menemani aktivitas kelas.</p></div></div>
-      <div class="panel player-panel"><div class="vinyl"><span>♫</span></div><div class="player-info"><span class="kicker">NOW SELECTED</span><h3 id="now-playing">Pilih lagu untuk mulai</h3><p>NEONCLASS AUDIO PLAYER</p></div><audio id="audio-player" controls preload="metadata"></audio><label class="autoplay-control"><input id="music-autoplay" type="checkbox"> Putar lagu berikutnya otomatis</label><p class="hint autoplay-hint">Browser biasanya memerlukan satu kali tekan tombol Putar terlebih dahulu. Setelah itu, lagu berikutnya dapat diputar otomatis.</p></div>
-      <form id="music-form" class="panel form-grid"><label>Nama lagu<input name="title" placeholder="Judul lagu"></label><label>File audio · maks. 15 MB<input name="file" type="file" accept="audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/aac,audio/x-wav" required></label><button class="btn btn-primary" type="submit">＋ Unggah musik</button></form><div id="music-list" class="playlist"></div>
-      <div class="panel" id="spotify-panel" style="margin-top:18px;padding:18px">
-        <span class="kicker">YOUTUBE SEARCH</span>
-        <h3>YouTube Search</h3>
-        <form id="spotify-form" class="form-grid">
-          <label>Cari judul lagu atau nama penyanyi
-            <input id="spotify-query" type="text" placeholder="Contoh: Numb - Linkin Park" required>
-          </label>
-          <button class="btn btn-primary" type="submit">Cari lagu</button>
-        </form>
-        <p id="spotify-status" class="hint">Cari lagu atau video YouTube favoritmu.</p>
-        <div id="spotify-results"></div>
-        <div id="spotify-player" style="margin-top:14px"></div>
-      </div>
+  <div class="section-head">
+    <div>
+      <span class="kicker">MUSIC LIBRARY / 08</span>
+      <h2>My <span class="accent">Playlists</span></h2>
+      <p>Buat playlist dan kumpulkan lagu favoritmu.</p>
+    </div>
+  </div>
 
-    </section>
+  <div class="panel" style="padding:18px;margin-bottom:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div>
+        <span class="kicker">YOUR COLLECTION</span>
+        <h3 style="margin:5px 0">Koleksi Playlist</h3>
+      </div>
+      <button class="btn btn-primary" id="add-playlist-btn" type="button">＋ Tambah Playlist</button>
+    </div>
+    <div id="playlist-grid" class="playlist" style="margin-top:18px"></div>
+    <div id="playlist-detail" style="display:none;margin-top:20px">
+      <button class="btn btn-ghost" id="back-playlists" type="button">← Kembali</button>
+      <div id="playlist-detail-content" style="margin-top:16px"></div>
+    </div>
+  </div>
+
+  <div class="panel player-panel">
+    <div class="vinyl"><span>♫</span></div>
+    <div class="player-info">
+      <span class="kicker">NOW PLAYING</span>
+      <h3 id="now-playing">Pilih lagu untuk mulai</h3>
+      <p>VIII KELAS HEBAT MUSIC</p>
+    </div>
+    <audio id="audio-player" controls preload="metadata"></audio>
+    <label class="autoplay-control"><input id="music-autoplay" type="checkbox"> Putar lagu berikutnya otomatis</label>
+  </div>
+
+  <div class="panel" id="spotify-panel" style="margin-top:18px;padding:18px">
+    <span class="kicker">YOUTUBE SEARCH</span>
+    <h3>Cari Lagu</h3>
+    <form id="spotify-form" class="form-grid">
+      <label>Cari judul lagu atau nama penyanyi
+        <input id="spotify-query" type="text" placeholder="Contoh: Numb - Linkin Park" required>
+      </label>
+      <button class="btn btn-primary" type="submit">Cari lagu</button>
+    </form>
+    <p id="spotify-status" class="hint">Cari lagu YouTube, lalu tambahkan ke playlist.</p>
+    <div id="spotify-results"></div>
+    <div id="spotify-player" style="margin-top:14px"></div>
+  </div>
+
+  <details class="panel" style="margin-top:18px;padding:18px">
+    <summary>Musik dari file perangkat</summary>
+    <form id="music-form" class="form-grid" style="margin-top:14px">
+      <label>Nama lagu<input name="title" placeholder="Judul lagu"></label>
+      <label>File audio · maks. 15 MB<input name="file" type="file" accept="audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/aac,audio/x-wav" required></label>
+      <button class="btn btn-primary" type="submit">＋ Unggah musik</button>
+    </form>
+    <div id="music-list" class="playlist"></div>
+  </details>
+</section>
 
     <section id="ekstra" class="section">
       <div class="section-head"><div><span class="kicker">AFTER SCHOOL / 09</span><h2>Ekstra <span class="accent">kelas</span></h2><p>Agenda kegiatan tambahan setelah jam sekolah.</p></div></div>
@@ -261,9 +303,5 @@
   </main>
   <footer><span class="footer-mark">VIII</span><span id="footer-class">KELAS HEBAT</span><small>BUILT FOR THE CLASS · <span id="footer-year"></span></small></footer>
   <div id="toast" role="status" aria-live="polite"></div>
-
-
-
-    
 </body>
 </html>

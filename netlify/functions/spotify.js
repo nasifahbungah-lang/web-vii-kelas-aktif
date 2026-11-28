@@ -1,36 +1,49 @@
-import yts from "yt-search";
+const yts = require("yt-search");
 
-const headers = {
-  "Content-Type": "application/json",
-  "Access-Control-Allow-Origin": "https://website-resmi-kelas-8.netlify.app",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type"
-};
+exports.handler = async (event) => {
+  const headers = {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": "https://website-resmi-kelas-8.netlify.app",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type"
+  };
 
-export default async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers });
+  if (event.httpMethod === "OPTIONS") {
+    return {
+      statusCode: 204,
+      headers,
+      body: ""
+    };
   }
 
-  if (req.method !== "POST") {
-    return Response.json(
-      { success: false, error: "Gunakan metode POST." },
-      { status: 405, headers }
-    );
+  if (event.httpMethod !== "POST") {
+    return {
+      statusCode: 405,
+      headers,
+      body: JSON.stringify({
+        success: false,
+        error: "Gunakan metode POST."
+      })
+    };
   }
 
   try {
-    const body = await req.json();
+    const body = JSON.parse(event.body || "{}");
     const query = String(body.query || "").trim();
 
     if (!query) {
-      return Response.json(
-        { success: false, error: "Masukkan judul lagu atau kata pencarian." },
-        { status: 400, headers }
-      );
+      return {
+        statusCode: 400,
+        headers,
+        body: JSON.stringify({
+          success: false,
+          error: "Masukkan judul lagu atau kata pencarian."
+        })
+      };
     }
 
     const results = await yts(query);
+
     const videos = results.all
       .filter(item => item.type === "video" && item.videoId)
       .slice(0, 8)
@@ -46,19 +59,22 @@ export default async (req) => {
         author: item.author?.name || "YouTube"
       }));
 
-    if (!videos.length) {
-      throw new Error("Video tidak ditemukan.");
-    }
-
-    return Response.json({
-      success: true,
-      results: videos
-    }, { headers });
-
+    return {
+      statusCode: 200,
+      headers,
+      body: JSON.stringify({
+        success: true,
+        results: videos
+      })
+    };
   } catch (error) {
-    return Response.json({
-      success: false,
-      error: error.message || "Pencarian YouTube gagal."
-    }, { status: 500, headers });
+    return {
+      statusCode: 500,
+      headers,
+      body: JSON.stringify({
+        success: false,
+        error: error.message || "Pencarian YouTube gagal."
+      })
+    };
   }
 };
