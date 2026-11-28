@@ -150,6 +150,7 @@ async function removeUpload(url) {
   }
 }
 
+
 app.post("/api/spotify", wrap(async (req, res) => {
   const yts = require("yt-search");
   const query = String(req.body?.query || "").trim();
@@ -161,26 +162,73 @@ app.post("/api/spotify", wrap(async (req, res) => {
     });
   }
 
-  const results = await yts(query);
-  const videos = results.all
-    .filter(item => item.type === "video" && item.videoId)
-    .slice(0, 8)
-    .map(item => ({
-      videoId: item.videoId,
-      url: item.url,
-      title: item.title,
-      description: item.description || "",
-      thumbnail: item.thumbnail || item.image || "",
-      duration: item.timestamp || "",
-      seconds: item.seconds || 0,
-      views: item.views || 0,
-      author: item.author?.name || "YouTube"
-    }));
+  const result = await yts(query);
+  const videos = (result.videos || []).slice(0, 10).map(item => ({
+    title: item.title,
+    url: item.url,
+    thumbnail: item.thumbnail,
+    duration: item.duration?.timestamp || "",
+    views: item.views || 0,
+    author: item.author?.name || "YouTube"
+  }));
 
   res.json({ success: true, results: videos });
 }));
 
-app.get("/api/health", (_req, res) => res.json({ ok: true, service: "website-kelas-viii-hebat", persistentStorage: useSupabase }));
+app.post("/api/remove-background", upload.single("file"), wrap(async (req, res) => {
+  const apiKey = process.env.REMOVE_BG_API_KEY;
+
+  if (!apiKey) {
+    return res.status(500).json({
+      success: false,
+      error: "REMOVE_BG_API_KEY belum diatur."
+    });
+  }
+
+  if (!req.file) {
+    return res.status(400).json({
+      success: false,
+      error: "Foto belum dipilih."
+    });
+  }
+
+  const form = new FormData();
+  form.append(
+    "image_file",
+    new Blob([req.file.buffer], { type: req.file.mimetype }),
+    req.file.originalname || "photo.png"
+  );
+  form.append("size", "auto");
+
+  const response = await fetch("https://api.remove.bg/v1.0/removebg", {
+    method: "POST",
+    headers: { "X-Api-Key": apiKey },
+    body: form
+  });
+
+  if (!response.ok) {
+    const message = await response.text();
+    console.error("Remove.bg error:", response.status, message.slice(0, 500));
+    return res.status(502).json({
+      success: false,
+      error: "Remove.bg gagal memproses foto. Periksa API key dan kuota."
+    });
+  }
+
+  const imageBuffer = Buffer.from(await response.arrayBuffer());
+
+  res.json({
+    success: true,
+    url: "data:image/png;base64," + imageBuffer.toString("base64")
+  });
+}));
+
+app.get("/api/health", (_req, res) => res.json({
+  ok: true,
+  service: "website-kelas-viii-hebat",
+  persistentStorage: useSupabase
+}));
+
 app.get("/api/data", wrap(async (_req, res) => res.json(await getDB())));
 app.put("/api/settings", wrap(async (req, res) => { const db = await getDB(); db.className = safeText(req.body.className, 100, "VIII KELAS HEBAT"); db.teacher = safeText(req.body.teacher, 100); await saveDB(db); res.json({ ok: true, className: db.className, teacher: db.teacher }); }));
 app.put("/api/structure", wrap(async (req, res) => { if (!Array.isArray(req.body)) return res.status(400).json({ error: "Format data tidak valid." }); const db = await getDB(); db.structure = req.body.slice(0, 30).map(x => ({ role: safeText(x.role, 80), name: safeText(x.name, 100) })); await saveDB(db); res.json(db.structure); }));
