@@ -161,6 +161,14 @@ app.post("/api/attendance", wrap(async (req, res) => { const db = await getDB();
 app.delete("/api/attendance/:date/:studentId", wrap(async (req, res) => { const db = await getDB(); db.attendance = db.attendance.filter(a => !(a.date === req.params.date && a.studentId === Number(req.params.studentId))); await saveDB(db); res.json({ ok: true }); }));
 app.post("/api/memories", upload.single("file"), wrap(async (req, res) => { const db = await getDB(); const title = safeText(req.body.title, 100, "Kenangan kelas"); const caption = safeText(req.body.caption, 500); const remoteUrl = safeText(req.body.url, 1000); const validRemote = /^https:\/\/\S+$/i.test(remoteUrl); const url = req.file ? await saveUpload(req.file) : (validRemote ? remoteUrl : ""); if (!url) return res.status(400).json({ error: "Pilih foto atau masukkan URL foto HTTPS yang valid." }); const item = { id: Date.now(), title, caption, url, createdAt: new Date().toISOString() }; db.memories.unshift(item); await saveDB(db); res.json(item); }));
 app.delete("/api/memories/:id", wrap(async (req, res) => { const db = await getDB(); const item = db.memories.find(m => m.id === Number(req.params.id)); await removeUpload(item?.url); db.memories = db.memories.filter(m => m.id !== Number(req.params.id)); await saveDB(db); res.json({ ok: true }); }));
+app.post("/api/playlist-cover", upload.single("file"), wrap(async (req, res) => {
+  if (!req.file || !req.file.mimetype.startsWith("image/")) {
+    return res.status(400).json({ error: "Pilih file gambar yang valid." });
+  }
+  const url = await saveUpload(req.file);
+  res.json({ success: true, url });
+}));
+
 app.post("/api/music", upload.single("file"), wrap(async (req, res) => { if (!req.file || !req.file.mimetype.startsWith("audio/")) return res.status(400).json({ error: "Pilih file audio yang valid." }); const db = await getDB(); const url = await saveUpload(req.file); const item = { id: Date.now(), title: safeText(req.body.title, 100, path.basename(req.file.originalname, path.extname(req.file.originalname))), url }; db.music.push(item); await saveDB(db); res.json(item); }));
 app.delete("/api/music/:id", wrap(async (req, res) => { const db = await getDB(); const item = db.music.find(m => m.id === Number(req.params.id)); await removeUpload(item?.url); db.music = db.music.filter(m => m.id !== Number(req.params.id)); await saveDB(db); res.json({ ok: true }); }));
 

@@ -86,7 +86,13 @@ async function deleteMusic(id){if(!confirm("Hapus lagu ini dari playlist?"))retu
         body: JSON.stringify({ query })
       });
 
-      const data = await response.json();
+      const raw = await response.text();
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        throw new Error(`Respons server bukan JSON (HTTP ${response.status}). Muat ulang halaman.`);
+      }
 
       if (!response.ok || data.success !== true || !Array.isArray(data.results)) {
         throw new Error(data.error || "Pencarian YouTube gagal.");

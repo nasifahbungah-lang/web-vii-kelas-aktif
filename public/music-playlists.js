@@ -126,17 +126,69 @@
     const name = prompt("Masukkan nama playlist:");
     if (!name || !name.trim()) return;
 
-    const cover = prompt("Masukkan URL foto sampul (boleh dikosongkan):") || "";
-
-    playlists.push({
+    const playlist = {
       id: Date.now(),
       name: name.trim(),
-      cover: cover.trim(),
+      cover: "",
       songs: []
-    });
+    };
 
+    playlists.push(playlist);
     save();
     render();
+
+    const picker = document.createElement("input");
+    picker.type = "file";
+    picker.accept = "image/*";
+    picker.style.display = "none";
+    document.body.appendChild(picker);
+
+    picker.addEventListener("change", async () => {
+      const file = picker.files?.[0];
+      if (!file) {
+        picker.remove();
+        return;
+      }
+
+      if (!file.type.startsWith("image/")) {
+        alert("Pilih file gambar yang valid.");
+        picker.remove();
+        return;
+      }
+
+      if (file.size > 12 * 1024 * 1024) {
+        alert("Ukuran foto maksimal 12 MB.");
+        picker.remove();
+        return;
+      }
+
+      const form = new FormData();
+      form.append("file", file);
+
+      try {
+        const response = await fetch("/api/playlist-cover", {
+          method: "POST",
+          body: form
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !data.url) {
+          throw new Error(data.error || "Upload foto gagal.");
+        }
+
+        playlist.cover = data.url;
+        save();
+        render();
+        alert("Foto sampul berhasil diunggah!");
+      } catch (error) {
+        alert(error.message || "Gagal mengunggah foto sampul.");
+      } finally {
+        picker.remove();
+      }
+    });
+
+    picker.click();
   });
 
   $("#back-playlists")?.addEventListener("click", () => {

@@ -299,3 +299,14 @@ body:has(.section:not(#beranda).visible) #intro-kelas {
 #intro-kelas {
   display: none !important;
 }
+
+/* STCAudio */
+#stcaudio-preview video {
+  display: block;
+  background: #100b1c;
+}
+#stcaudio-actions a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
