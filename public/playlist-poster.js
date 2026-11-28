@@ -97,11 +97,28 @@
 
     ctx.clearRect(0, 0, W, H);
 
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, "#b8c9df");
-    bg.addColorStop(.48, "#777b91");
-    bg.addColorStop(1, "#10121a");
-    ctx.fillStyle = bg;
+    // Foto asli sebagai background blur.
+    if (originalImage) {
+      ctx.save();
+      ctx.filter = "blur(32px)";
+      ctx.globalAlpha = 0.85;
+
+      const scale = Math.max(
+        W / originalImage.width,
+        H / originalImage.height
+      );
+      const bw = originalImage.width * scale * 1.15;
+      const bh = originalImage.height * scale * 1.15;
+
+      ctx.drawImage(originalImage, (W-bw)/2, (H-bh)/2, bw, bh);
+      ctx.restore();
+    }
+
+    // Overlay gelap.
+    const overlay = ctx.createLinearGradient(0, 0, W, H);
+    overlay.addColorStop(0, "rgba(20,25,40,0.25)");
+    overlay.addColorStop(1, "rgba(5,8,18,0.65)");
+    ctx.fillStyle = overlay;
     ctx.fillRect(0, 0, W, H);
 
     const glow = (x, y, radius, color) => {
