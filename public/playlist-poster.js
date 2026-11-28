@@ -194,19 +194,108 @@
       ctx.restore();
     }
 
-    // Foto utama tajam, proporsional, dan tidak dipotong.
-    const maxW = 760, maxH = 1660;
-    const scale = Math.min(maxW/cutoutImage.width, maxH/cutoutImage.height);
-    const pw = cutoutImage.width * scale;
-    const ph = cutoutImage.height * scale;
-    const px = (W-pw)/2;
-    const py = (H-ph)/2;
+    // Cahaya lembut di belakang subjek
+    const glow = ctx.createRadialGradient(540, 900, 80, 540, 900, 850);
+    glow.addColorStop(0, "rgba(255,235,220,.23)");
+    glow.addColorStop(.45, "rgba(190,185,210,.10)");
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
 
+    // Vignette agar bagian pinggir lebih gelap
+    const vignette = ctx.createRadialGradient(540, 900, 400, 540, 900, 1150);
+    vignette.addColorStop(0, "rgba(0,0,0,0)");
+    vignette.addColorStop(1, "rgba(0,0,0,.58)");
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, W, H);
+
+    // Cari batas tubuh berdasarkan piksel yang tidak transparan
+    let crop = { x: 0, y: 0, w: cutoutImage.width, h: cutoutImage.height };
+
+    try {
+      const temp = document.createElement("canvas");
+      temp.width = cutoutImage.naturalWidth || cutoutImage.width;
+      temp.height = cutoutImage.naturalHeight || cutoutImage.height;
+      const tctx = temp.getContext("2d", { willReadFrequently: true });
+      tctx.drawImage(cutoutImage, 0, 0);
+
+      const pixels = tctx.getImageData(0, 0, temp.width, temp.height).data;
+      let minX = temp.width, minY = temp.height, maxX = 0, maxY = 0;
+
+      for (let y = 0; y < temp.height; y += 2) {
+        for (let x = 0; x < temp.width; x += 2) {
+          if (pixels[(y * temp.width + x) * 4 + 3] > 12) {
+            minX = Math.min(minX, x);
+            minY = Math.min(minY, y);
+            maxX = Math.max(maxX, x);
+            maxY = Math.max(maxY, y);
+          }
+        }
+      }
+
+      if (maxX > minX && maxY > minY) {
+        const padX = Math.round((maxX - minX) * .025);
+        const padY = Math.round((maxY - minY) * .015);
+        crop = {
+          x: Math.max(0, minX - padX),
+          y: Math.max(0, minY - padY),
+          w: Math.min(temp.width, maxX + padX) - Math.max(0, minX - padX),
+          h: Math.min(temp.height, maxY + padY) - Math.max(0, minY - padY)
+        };
+      }
+    } catch (e) {
+      console.warn("Batas transparansi tidak dapat dibaca:", e);
+    }
+
+    // Ukuran tubuh mengikuti batas objek, bukan kanvas gambar
+    const maxW = 760;
+    const maxH = 1480;
+    const subjectScale = Math.min(maxW / crop.w, maxH / crop.h);
+    const pw = crop.w * subjectScale;
+    const ph = crop.h * subjectScale;
+    const px = (W - pw) / 2;
+    const py = 1650 - ph;
+
+    // Bayangan kontak di bawah kaki agar tidak terlihat melayang
     ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,.38)";
-    ctx.shadowBlur = 24;
-    ctx.drawImage(cutoutImage, px, py, pw, ph);
+    ctx.filter = "blur(30px)";
+    ctx.fillStyle = "rgba(0,0,0,.62)";
+    ctx.beginPath();
+    ctx.ellipse(540, 1658, Math.max(100, pw * .20), 24, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
+
+    // Bayangan lembut pada seluruh siluet
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.62)";
+    ctx.shadowBlur = 34;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 18;
+    ctx.drawImage(
+      cutoutImage,
+      crop.x, crop.y, crop.w, crop.h,
+      px, py, pw, ph
+    );
+    ctx.restore();
+
+    // Cahaya tipis di sekitar subjek
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = .10;
+    ctx.filter = "blur(24px)";
+    ctx.drawImage(
+      cutoutImage,
+      crop.x, crop.y, crop.w, crop.h,
+      px, py, pw, ph
+    );
+    ctx.restore();
+
+    // Foto utama tajam
+    ctx.drawImage(
+      cutoutImage,
+      crop.x, crop.y, crop.w, crop.h,
+      px, py, pw, ph
+    );
 
     ctx.textAlign = "center";
     ctx.fillStyle = "#fff";
