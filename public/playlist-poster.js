@@ -511,192 +511,236 @@
   // =========================
 
   async function drawPoster() {
-    if (!originalImage || !cutoutImage || !currentPlaylist) {
-      return;
-    }
-
-    const version = ++renderVersion;
+    if (!cutoutImage || !originalImage || !currentPlaylist) return;
 
     const W = canvas.width;
     const H = canvas.height;
-
+    const version = ++renderVersion;
     const blur = Number($("#poster-blur").value);
 
     ctx.clearRect(0, 0, W, H);
 
-    // Background foto asli blur
-    drawBackground(W, H, blur);
-
-    // Transformasi foto depan dan belakang
-    // Menggunakan ukuran dan posisi yang sama.
-
-    const maxW = 790;
-    const maxH = 1510;
-
-    const scale = Math.min(
-      maxW / originalImage.width,
-      maxH / originalImage.height
-    );
-
-    const photoW = originalImage.width * scale;
-    const photoH = originalImage.height * scale;
-
-    const photoX = (W - photoW) / 2;
-    const photoY = 1580 - photoH;
-
-    // Foto asli blur pada posisi subjek
-    ctx.save();
-
-    ctx.filter = `blur(${blur}px)`;
-    ctx.globalAlpha = .75;
-
-    ctx.drawImage(
-      originalImage,
-      photoX,
-      photoY,
-      photoW,
-      photoH
-    );
-
-    ctx.restore();
-
-    // Cahaya tengah
-    const light = ctx.createRadialGradient(
-      540, 850, 80,
-      540, 850, 850
-    );
-
-    light.addColorStop(
-      0,
-      "rgba(177,145,255,.15)"
-    );
-
-    light.addColorStop(
-      .6,
-      "rgba(130,105,190,.06)"
-    );
-
-    light.addColorStop(
-      1,
-      "rgba(0,0,0,0)"
-    );
-
-    ctx.fillStyle = light;
+    // 1. Background: foto asli memenuhi poster dengan blur.
+    ctx.fillStyle = "#20232d";
     ctx.fillRect(0, 0, W, H);
 
-    // Kartu lagu
-    const positions = [
-      { x: 28, y: 260, angle: -.035 },
-      { x: 782, y: 260, angle: .035 },
-      { x: 28, y: 1250, angle: .035 },
-      { x: 782, y: 1250, angle: -.035 }
-    ];
+    ctx.save();
+    ctx.filter = `blur(${Math.max(blur, 12)}px)`;
+    const bgScale = Math.max(
+      W / originalImage.width,
+      H / originalImage.height
+    );
+    const bgW = originalImage.width * bgScale * 1.18;
+    const bgH = originalImage.height * bgScale * 1.18;
+    ctx.drawImage(originalImage, (W - bgW) / 2, (H - bgH) / 2, bgW, bgH);
+    ctx.restore();
 
-    const songs = (
-      currentPlaylist.songs || []
-    ).slice(0, 4);
+    // Warna latar seperti referensi: terang di atas, gelap di bawah.
+    const atmosphere = ctx.createLinearGradient(0, 0, 0, H);
+    atmosphere.addColorStop(0, "rgba(190,198,213,.48)");
+    atmosphere.addColorStop(.38, "rgba(170,174,190,.20)");
+    atmosphere.addColorStop(.68, "rgba(20,24,31,.38)");
+    atmosphere.addColorStop(1, "rgba(5,8,12,.88)");
+    ctx.fillStyle = atmosphere;
+    ctx.fillRect(0, 0, W, H);
+
+    // Cahaya lembut di belakang subjek.
+    const glow = ctx.createRadialGradient(540, 780, 60, 540, 780, 760);
+    glow.addColorStop(0, "rgba(255,229,216,.30)");
+    glow.addColorStop(.55, "rgba(255,218,205,.10)");
+    glow.addColorStop(1, "rgba(255,218,205,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Kartu musik. Semua kartu digambar DI BELAKANG foto utama.
+    const songs = (currentPlaylist.songs || []).slice(0, 4);
+    const positions = [
+      { x: 38,  y: 245,  angle: -0.075 },
+      { x: 742, y: 205,  angle:  0.075 },
+      { x: 35,  y: 1190, angle:  0.065 },
+      { x: 745, y: 1165, angle: -0.065 }
+    ];
 
     for (let i = 0; i < songs.length; i++) {
       if (version !== renderVersion) return;
+      const song = songs[i];
+      const pos = positions[i];
+      const w = 300;
+      const h = 455;
 
-      await drawMusicCard(
-        songs[i],
-        positions[i]
-      );
+      ctx.save();
+      ctx.translate(pos.x + w / 2, pos.y + h / 2);
+      ctx.rotate(pos.angle);
+      ctx.translate(-w / 2, -h / 2);
+
+      // Bayangan kartu.
+      ctx.shadowColor = "rgba(0,0,0,.48)";
+      ctx.shadowBlur = 30;
+      ctx.shadowOffsetX = 4;
+      ctx.shadowOffsetY = 16;
+
+      rounded(ctx, 0, 0, w, h, 30);
+      ctx.fillStyle = "rgba(54,56,62,.96)";
+      ctx.fill();
+
+      ctx.shadowColor = "transparent";
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255,255,255,.42)";
+      rounded(ctx, 1, 1, w - 2, h - 2, 29);
+      ctx.stroke();
+
+      // Label kecil di bagian atas.
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(255,255,255,.62)";
+      ctx.font = "italic 12px Arial";
+      ctx.fillText("♪  PLAYING FROM PLAYLIST", 18, 25);
+
+      // Sampul lagu.
+      ctx.save();
+      rounded(ctx, 15, 40, 270, 205, 17);
+      ctx.clip();
+
+      try {
+        if (song.thumbnail) {
+          const thumb = await loadImage(song.thumbnail, true);
+          cover(ctx, thumb, 15, 40, 270, 205);
+        } else {
+          ctx.fillStyle = "#777984";
+          ctx.fillRect(15, 40, 270, 205);
+        }
+      } catch {
+        ctx.fillStyle = "#777984";
+        ctx.fillRect(15, 40, 270, 205);
+      }
+      ctx.restore();
+
+      // Judul dan penyanyi.
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 21px Arial";
+      ctx.fillText(String(song.title || "Untitled").slice(0, 24), 18, 285);
+
+      ctx.fillStyle = "rgba(255,255,255,.70)";
+      ctx.font = "17px Arial";
+      ctx.fillText(String(song.author || "Unknown Artist").slice(0, 25), 18, 312);
+
+      // Ikon hati.
+      ctx.textAlign = "right";
+      ctx.font = "27px Arial";
+      ctx.fillStyle = "#fff";
+      ctx.fillText("♡", 280, 285);
+
+      // Progress bar.
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(255,255,255,.36)";
+      rounded(ctx, 18, 342, 264, 5, 3);
+      ctx.fill();
+
+      ctx.fillStyle = "#fff";
+      rounded(ctx, 18, 342, 105, 5, 3);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(123, 344.5, 6, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+
+      ctx.font = "13px Arial";
+      ctx.fillStyle = "rgba(255,255,255,.72)";
+      ctx.fillText("0:42", 18, 369);
+      ctx.textAlign = "right";
+      ctx.fillText(song.duration || "3:45", 282, 369);
+
+      // Kontrol pemutar musik.
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 27px Arial";
+      ctx.fillText("◀◀", 75, 423);
+      ctx.font = "bold 35px Arial";
+      ctx.fillText("Ⅱ", 150, 426);
+      ctx.font = "bold 27px Arial";
+      ctx.fillText("▶▶", 225, 423);
+
+      // Garis volume di bawah.
+      ctx.textAlign = "left";
+      ctx.font = "15px Arial";
+      ctx.fillStyle = "rgba(255,255,255,.78)";
+      ctx.fillText("◖))", 17, 445);
+      ctx.textAlign = "right";
+      ctx.fillText("◖))", 282, 445);
+
+      ctx.restore();
     }
 
-    // Bintang
-    drawSparkles();
+    // 3. Bintang berkilau di sekitar kartu.
+    function drawSparkle(x, y, size) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.shadowColor = "rgba(255,255,255,.95)";
+      ctx.shadowBlur = 25;
+      ctx.strokeStyle = "rgba(255,255,255,.95)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -size);
+      ctx.lineTo(0, size);
+      ctx.moveTo(-size, 0);
+      ctx.lineTo(size, 0);
+      ctx.stroke();
 
-    positions.slice(0, songs.length).forEach((pos) => {
-      drawStar(pos.x + 135, pos.y - 18, 15);
-    });
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(0, 0, size * .22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
 
-    // Bayangan subjek
-    ctx.save();
+    const sparkles = [
+      [40, 225, 22], [155, 225, 13], [770, 190, 18],
+      [1000, 1160, 20], [70, 1165, 17], [570, 1760, 14],
+      [910, 850, 12], [170, 900, 10]
+    ];
+    sparkles.forEach(s => drawSparkle(s[0], s[1], s[2]));
 
-    ctx.filter = "blur(30px)";
-    ctx.fillStyle = "rgba(0,0,0,.55)";
-
-    ctx.beginPath();
-
-    ctx.ellipse(
-      540,
-      1620,
-      155,
-      25,
-      0,
-      0,
-      Math.PI * 2
+    // 4. Transformasi foto depan mengikuti ukuran foto asli.
+    // Jika layanan hapus background mempertahankan ukuran gambar,
+    // posisi dan skalanya akan sama persis.
+    const maxW = 790;
+    const maxH = 1510;
+    const photoScale = Math.min(
+      maxW / originalImage.width,
+      maxH / originalImage.height
     );
+    const photoW = originalImage.width * photoScale;
+    const photoH = originalImage.height * photoScale;
+    const photoX = (W - photoW) / 2;
+    const photoY = 1580 - photoH;
 
-    ctx.fill();
+    // Bayangan lembut di sekitar subjek.
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.38)";
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 10;
+    ctx.filter = "saturate(1.04) sepia(.025)";
+    ctx.drawImage(cutoutImage, photoX, photoY, photoW, photoH);
     ctx.restore();
 
-    // Foto depan transparan dan tajam
-    ctx.save();
-
-    ctx.shadowColor = "rgba(0,0,0,.5)";
-    ctx.shadowBlur = 25;
-    ctx.shadowOffsetY = 12;
-
-    ctx.filter = "none";
-
-    ctx.drawImage(
-      cutoutImage,
-      photoX,
-      photoY,
-      photoW,
-      photoH
-    );
-
-    ctx.restore();
-
-    // Vignette
-    const vignette = ctx.createRadialGradient(
-      540, 900, 380,
-      540, 900, 1150
-    );
-
-    vignette.addColorStop(
-      0,
-      "rgba(0,0,0,0)"
-    );
-
-    vignette.addColorStop(
-      1,
-      "rgba(0,0,0,.45)"
-    );
-
+    // 5. Vignette tipis, tidak menutupi detail foto.
+    const vignette = ctx.createRadialGradient(540, 850, 500, 540, 850, 1150);
+    vignette.addColorStop(0, "rgba(0,0,0,0)");
+    vignette.addColorStop(1, "rgba(0,0,0,.30)");
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, W, H);
 
-    // Footer
+    // Identitas poster sendiri, bukan logo aplikasi referensi.
     ctx.textAlign = "center";
-
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = "rgba(255,255,255,.94)";
     ctx.shadowColor = "#000";
-    ctx.shadowBlur = 12;
-
+    ctx.shadowBlur = 10;
     ctx.font = "bold 34px Arial";
-
-    ctx.fillText(
-      "MUSIC COLLECTION",
-      540,
-      1835
-    );
-
+    ctx.fillText("MUSIC COLLECTION", 540, 1835);
     ctx.shadowBlur = 0;
-
     ctx.font = "22px Arial";
-    ctx.fillStyle = "#e0dced";
-
-    ctx.fillText(
-      currentPlaylist.name || "My Playlist",
-      540,
-      1880
-    );
-
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.fillText(currentPlaylist.name || "My Playlist", 540, 1880);
     ctx.textAlign = "left";
   }
 
