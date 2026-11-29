@@ -700,26 +700,55 @@
     ];
     sparkles.forEach(s => drawSparkle(s[0], s[1], s[2]));
 
-    // 4. Transformasi foto depan mengikuti ukuran foto asli.
-    // Jika layanan hapus background mempertahankan ukuran gambar,
-    // posisi dan skalanya akan sama persis.
-    const maxW = 790;
-    const maxH = 1510;
-    const photoScale = Math.min(
-      maxW / originalImage.width,
-      maxH / originalImage.height
-    );
-    const photoW = originalImage.width * photoScale;
-    const photoH = originalImage.height * photoScale;
-    const photoX = (W - photoW) / 2;
-    const photoY = 1580 - photoH;
+    // 4. FOTO UTAMA: BESAR, DI TENGAH, DAN DI DEPAN KARTU
+    const maxW = W * 0.94;
+    const maxH = H * 0.96;
 
-    // Bayangan lembut di sekitar subjek.
+    const photoScale = Math.min(
+      maxW / cutoutImage.width,
+      maxH / cutoutImage.height
+    );
+
+    const photoW = cutoutImage.width * photoScale;
+    const photoH = cutoutImage.height * photoScale;
+
+    const photoX = (W - photoW) / 2;
+    const photoY = H - photoH + 8;
+
+    // Bayangan lantai agar kaki terlihat berpijak.
     ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,.38)";
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetY = 10;
-    ctx.filter = "saturate(1.04) sepia(.025)";
+    const groundShadow = ctx.createRadialGradient(
+      W / 2, H - 48, 8,
+      W / 2, H - 48, W * 0.34
+    );
+    groundShadow.addColorStop(0, "rgba(0,0,0,.58)");
+    groundShadow.addColorStop(.55, "rgba(0,0,0,.24)");
+    groundShadow.addColorStop(1, "rgba(0,0,0,0)");
+
+    ctx.fillStyle = groundShadow;
+    ctx.beginPath();
+    ctx.ellipse(W / 2, H - 48, W * 0.34, 75, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Cahaya lembut di belakang tubuh.
+    ctx.save();
+    const subjectGlow = ctx.createRadialGradient(
+      W / 2, H * 0.53, 30,
+      W / 2, H * 0.53, W * 0.48
+    );
+    subjectGlow.addColorStop(0, "rgba(255,235,225,.20)");
+    subjectGlow.addColorStop(.6, "rgba(255,225,215,.07)");
+    subjectGlow.addColorStop(1, "rgba(255,225,215,0)");
+
+    ctx.fillStyle = subjectGlow;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
+    // Drop shadow mengikuti bentuk subjek, bukan kotak gambar.
+    ctx.save();
+    ctx.filter =
+      "drop-shadow(0px 18px 22px rgba(0,0,0,.48)) saturate(1.04) sepia(.025)";
     ctx.drawImage(cutoutImage, photoX, photoY, photoW, photoH);
     ctx.restore();
 
