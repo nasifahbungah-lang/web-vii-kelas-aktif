@@ -10,6 +10,7 @@
   <script src="/app.js" defer></script>
   <script src="/music-playlists.js" defer></script>
   <script src="/playlist-poster.js" defer></script>
+  <script src="/auvalys-poster.js" defer></script>
   <script src="/vendor/ffmpeg/ffmpeg.js" defer></script>
 </head>
 <body>
@@ -36,6 +37,7 @@
       <a href="#absensi" data-section="absensi">Absensi</a>
       <a href="#kenangan" data-section="kenangan">Kenangan</a>
       <a href="#musik" data-section="musik">Musik</a>
+      <a href="#auvalys-poster" data-section="auvalys-poster">Auvalys Poster</a>
       <a href="#pengaturan" data-section="pengaturan">Pengaturan</a>
     
       <a href="#game" data-section="game">Game</a>
@@ -301,6 +303,45 @@
       <p id="tiktok-dl-status" role="status"></p>
       <div id="tiktok-dl-result"></div>
     </section>
+
+    <section id="auvalys-poster" class="section">
+      <div class="section-head">
+        <div>
+          <span class="kicker">CREATIVE STUDIO / AUVALYS</span>
+          <h2>Auvalys <span class="accent">Poster</span></h2>
+          <p>Buat poster playlist dari foto dan judul lagu pilihanmu.</p>
+        </div>
+      </div>
+      <div class="panel" style="padding:20px;max-width:720px">
+        <form id="auvalys-form" class="form-grid">
+          <label>Foto utama · maks. 15 MB
+            <input id="auvalys-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required>
+          </label>
+          <label>Judul lagu 1
+            <input class="auvalys-song" type="text" maxlength="120" placeholder="Judul lagu pertama" required>
+          </label>
+          <label>Judul lagu 2
+            <input class="auvalys-song" type="text" maxlength="120" placeholder="Judul lagu kedua">
+          </label>
+          <label>Judul lagu 3
+            <input class="auvalys-song" type="text" maxlength="120" placeholder="Judul lagu ketiga">
+          </label>
+          <label>Judul lagu 4
+            <input class="auvalys-song" type="text" maxlength="120" placeholder="Judul lagu keempat">
+          </label>
+          <label>Judul lagu 5
+            <input class="auvalys-song" type="text" maxlength="120" placeholder="Judul lagu kelima">
+          </label>
+          <button class="btn btn-primary" id="auvalys-create" type="submit">✦ Buat Poster</button>
+        </form>
+        <p id="auvalys-status" role="status" aria-live="polite" style="margin-top:14px"></p>
+        <div id="auvalys-result" style="display:none;margin-top:18px">
+          <img id="auvalys-preview" alt="Hasil poster Auvalys" style="display:block;width:100%;max-width:420px;margin:0 auto;border-radius:14px">
+          <a id="auvalys-download" class="btn btn-primary" download="auvalys-poster.png" style="display:inline-block;margin-top:14px">↓ Simpan Poster PNG</a>
+        </div>
+      </div>
+    </section>
+
   </main>
   <footer><span class="footer-mark">VIII</span><span id="footer-class">KELAS HEBAT</span><small>BUILT FOR THE CLASS · <span id="footer-year"></span></small></footer>
   <div id="toast" role="status" aria-live="polite"></div>

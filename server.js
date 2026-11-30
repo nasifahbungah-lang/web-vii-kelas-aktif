@@ -175,6 +175,102 @@ app.post("/api/spotify", wrap(async (req, res) => {
   res.json({ success: true, results: videos });
 }));
 
+
+app.post("/api/auvalys-poster", upload.single("file"), wrap(async (req, res) => {
+  if (!req.file || !req.file.mimetype.startsWith("image/")) {
+    return res.status(400).json({ error: "Pilih foto yang valid." });
+  }
+
+  let songs;
+  try {
+    songs = JSON.parse(req.body.songs || "[]");
+  } catch {
+    return res.status(400).json({ error: "Format daftar lagu tidak valid." });
+  }
+
+  if (!Array.isArray(songs) || songs.length < 1 || songs.length > 5) {
+    return res.status(400).json({ error: "Masukkan 1 sampai 5 judul lagu." });
+  }
+
+  songs = songs.map(song => String(song).trim()).filter(Boolean);
+  if (!songs.length || songs.length > 5) {
+    return res.status(400).json({ error: "Daftar judul lagu tidak valid." });
+  }
+
+  // Upload foto ke Uguu.
+  const uploadForm = new FormData();
+  uploadForm.append(
+    "files[]",
+    new Blob([req.file.buffer], { type: req.file.mimetype }),
+    req.file.originalname || "auvalys-poster.jpg"
+  );
+
+  const uploadResponse = await fetch("https://uguu.se/upload", {
+    method: "POST",
+    body: uploadForm,
+    signal: AbortSignal.timeout(120000)
+  });
+
+  if (!uploadResponse.ok) {
+    throw new Error("Upload foto ke Uguu gagal: HTTP " + uploadResponse.status);
+  }
+
+  const uploadJson = await uploadResponse.json();
+  const imageUrl = uploadJson.files?.[0]?.url ||
+                   uploadJson.files?.[0]?.url_full ||
+                   uploadJson.url;
+
+  if (!imageUrl || !/^https:\/\//i.test(imageUrl)) {
+    throw new Error("Uguu tidak memberikan URL foto yang valid.");
+  }
+
+  // Request poster Snowping.
+  const api = new URL("https://api.snowping.cfd/api/maker/auvalys-poster");
+  api.searchParams.set("image", imageUrl);
+  api.searchParams.set("songs", songs.join("|"));
+  api.searchParams.set("mode", "behind");
+
+  const apiResponse = await fetch(api, {
+    method: "GET",
+    signal: AbortSignal.timeout(180000)
+  });
+
+  if (!apiResponse.ok) {
+    throw new Error("Snowping API gagal: HTTP " + apiResponse.status);
+  }
+
+  const json = await apiResponse.json();
+
+  if (json.status !== 200 || !json.result?.url ||
+      !/^https:\/\//i.test(json.result.url)) {
+    throw new Error(json.message || "Snowping gagal membuat poster.");
+  }
+
+  // Ambil gambar hasil poster.
+  const imageResponse = await fetch(json.result.url, {
+    signal: AbortSignal.timeout(120000)
+  });
+
+  if (!imageResponse.ok) {
+    throw new Error("Gagal mengambil gambar poster.");
+  }
+
+  const contentType = imageResponse.headers.get("content-type") || "";
+  if (!contentType.startsWith("image/")) {
+    throw new Error("Hasil Snowping bukan file gambar.");
+  }
+
+  const posterBuffer = Buffer.from(await imageResponse.arrayBuffer());
+
+  if (!posterBuffer.length || posterBuffer.length > 12 * 1024 * 1024) {
+    throw new Error("Ukuran hasil poster tidak valid atau terlalu besar.");
+  }
+
+  res.setHeader("Content-Type", contentType);
+  res.setHeader("Cache-Control", "no-store");
+  res.send(posterBuffer);
+}));
+
 app.post("/api/remove-background", upload.single("file"), wrap(async (req, res) => {
   const apiKey = process.env.REMOVE_BG_API_KEY;
 
