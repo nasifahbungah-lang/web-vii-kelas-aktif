@@ -236,7 +236,12 @@ app.post("/api/auvalys-poster", upload.single("file"), wrap(async (req, res) => 
   });
 
   if (!apiResponse.ok) {
-    throw new Error("Snowping API gagal: HTTP " + apiResponse.status);
+    const detail = await apiResponse.text();
+    console.error("Snowping API error:", apiResponse.status, detail.slice(0, 1000));
+    throw new Error(
+      "Snowping API gagal: HTTP " + apiResponse.status +
+      " — " + detail.slice(0, 500)
+    );
   }
 
   const json = await apiResponse.json();
