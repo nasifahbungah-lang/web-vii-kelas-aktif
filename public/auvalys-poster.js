@@ -58,9 +58,23 @@
         throw new Error(message);
       }
 
-      const blob = await response.blob();
+      const data = await response.json();
+      if (!data.success || !data.imageBase64) {
+        throw new Error("Data gambar poster tidak lengkap.");
+      }
+
+      const binary = atob(data.imageBase64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+
+      const blob = new Blob([bytes], {
+        type: data.contentType || "image/png"
+      });
+
       if (!blob.type.startsWith("image/")) {
-        throw new Error("Server tidak mengirim file gambar.");
+        throw new Error("Format gambar poster tidak valid.");
       }
 
       if (currentUrl) URL.revokeObjectURL(currentUrl);

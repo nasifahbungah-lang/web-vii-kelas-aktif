@@ -266,9 +266,13 @@ app.post("/api/auvalys-poster", upload.single("file"), wrap(async (req, res) => 
     throw new Error("Ukuran hasil poster tidak valid atau terlalu besar.");
   }
 
-  res.setHeader("Content-Type", contentType);
+  // Kirim sebagai Base64 agar byte PNG tidak berubah di Netlify.
   res.setHeader("Cache-Control", "no-store");
-  res.send(posterBuffer);
+  res.json({
+    success: true,
+    contentType,
+    imageBase64: posterBuffer.toString("base64")
+  });
 }));
 
 app.post("/api/remove-background", upload.single("file"), wrap(async (req, res) => {
